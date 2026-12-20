@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elmar Nazarov</title>
+<meta name="claude:search" content="Personal landing page of a lead full-stack engineer, set in a green 3D night city. A lion cub drives a car down an endless road; scrolling flies the camera, and clicking towers, cars and the planet makes things happen. Has a garage to change the car and a short driving game. Portfolio, interactive WebGL site.">
+<meta name="description" content="Elmar Nazarov, lead full-stack engineer, applied AI and ML. Drive through a city built from a year of my work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="city" aria-hidden="true"></canvas>
+
+<header>
+  <a class="name" href="#top">Elmar Nazarov</a>
+  <nav aria-label="Sections">
+    <a href="#numbers">Numbers</a><a href="#projects">Projects</a><a class="only3d" href="#garage">Garage</a><a href="#stack">Skills</a><a href="#contact">Contact</a>
+  </nav>
+  <button id="sound" aria-pressed="true">Sound on</button>
+</header>
+
+<main>
+  <section id="top" data-side="left">
+    <div class="copy">
+      <h1>Elmar Nazarov</h1>
+      <p class="lead">Lead full-stack engineer, applied AI and ML. I build business-critical software from architecture to production.</p>
+      <div class="row"><button class="go" id="drive">Take the wheel</button><a class="plain" href="#projects">See projects</a></div>
+      <p class="hint">Tap the lion, the cars and the towers. They answer.</p>
+    </div>
+  </section>
+
+  <section id="numbers" data-side="right">
+    <div class="copy">
+      <h2>This city is my year</h2>
+      <p>Each bright tower by the road is one week. The taller it is, the more I contributed, and every glowing floor is a day I worked. Tap a tower to see its week.</p>
+      <dl class="figures">
+        <div><dt>commits, all years</dt><dd data-stat="commits">8,849</dd></div>
+        <div><dt>days in a row</dt><dd data-stat="streak">96</dd></div>
+        <div><dt>contributions in the past year</dt><dd data-stat="year">8,325</dd></div>
+        <div><dt>repositories with my code</dt><dd data-stat="repos">46</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="projects" data-side="left">
+    <div class="copy">
+      <h2>Projects</h2>
+      <p class="hint">Choose one to light up its hologram. Drag the hologram to spin it.</p>
+      <div class="projects" id="projectList">
+        <article data-holo="lens"><h3><button>ContractLens</button></h3><p>Proves that a data mapping between schemas is safe, or shows the exact records that break it. Rust, the Z3 solver and sandboxed WebAssembly adapters.</p><a href="https://github.com/ElmarNazarov/ContractLens">ContractLens on GitHub</a></article>
+        <article data-holo="bug"><h3><button>BugClone</button></h3><p>Turns a bug report into a verified, minimal, replayable capsule: an isolated environment, synthetic data and an executable test.</p><a href="https://github.com/ElmarNazarov/BugClone">BugClone on GitHub</a></article>
+        <article data-holo="erp"><h3><button>Enterprise ERP/CRM platform</button></h3><p>A production platform connecting sales, procurement, supplier catalog intelligence, warehouse operations, logistics and accounting.</p></article>
+        <article data-holo="data"><h3><button>AI-powered supplier data</button></h3><p>Extracts and matches supplier product information with fine-tuned NER models, CPU-based price extraction and LLM-assisted entity matching.</p></article>
+        <article data-holo="chat"><h3><button>CRM AI assistant</button></h3><p>A mobile-accessible RAG assistant with MCP tool integrations, multi-provider LLM support, evaluations and observability.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="garage" data-side="right">
+    <div class="copy">
+      <h2>Garage</h2>
+      <p>Pick a ride and a colour, then drag the car to look around it. It comes with you when you take the wheel.</p>
+      <fieldset id="rides"><legend>Ride</legend></fieldset>
+      <fieldset id="paints"><legend>Colour</legend></fieldset>
+      <button class="go" id="drive2">Take the wheel</button>
+    </div>
+  </section>
+
+  <section id="stack" data-side="left">
+    <div class="copy">
+      <h2>What I work with</h2>
+      <p>5+ years building enterprise platforms, scalable APIs, distributed systems and AI-powered applications, and leading the teams that ship them.</p>
+      <dl class="stack">
+        <div><dt>Backend</dt><dd>Python, FastAPI, Django, Django REST Framework, SQLAlchemy, AsyncIO, REST APIs, WebSockets</dd></div>
+        <div><dt>Frontend and mobile</dt><dd>TypeScript, JavaScript, Next.js, React, React Native, Flutter, Tailwind CSS</dd></div>
+        <div><dt>AI and ML</dt><dd>OpenAI API, Anthropic Claude, AI agents, RAG, MCP, vector search, LLM evals and observability, Hugging Face, PyTorch, scikit-learn, Whisper</dd></div>
+        <div><dt>Data</dt><dd>PostgreSQL, Redis, MongoDB, MS SQL</dd></div>
+        <div><dt>Cloud and operations</dt><dd>AWS, Docker, Kubernetes, Linux, Git, GitHub Actions, Caddy, Nginx, Cloudflare, Grafana, Prometheus, OpenTelemetry</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="contact" data-side="right">
+    <div class="copy">
+      <h2>Let's talk</h2>
+      <p>Write to me about a product, a team or a hard problem.</p>
+      <ul class="links">
+        <li><span>Email</span><a href="mailto:elmar.nazarov.a@gmail.com">elmar.nazarov.a@gmail.com</a></li>
+        <li><span>Telegram</span><a href="https://t.me/Elmar_N">@Elmar_N</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/elmarnazarov">Elmar Nazarov</a></li>
+        <li><span>GitHub</span><a href="https://github.com/ElmarNazarov">@ElmarNazarov</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div id="tip" role="status"></div>
+
+<div id="hud" hidden>
+  <p><b id="score">0</b> commits</p><p><b id="time">45</b> seconds</p><button id="quit">Stop driving</button>
+  <p class="how" id="how">Steer with the arrow keys or slide your finger. Collect the green commits, avoid the red bugs.</p>
+</div>
+<div id="finish" role="dialog" aria-labelledby="result" hidden>
+  <h2 id="result">0 commits</h2><p id="best"></p>
+  <div class="row"><button class="go" id="again">Drive again</button><button class="plain" id="back">Back to the site</button></div>
+</div>
+<script src="stats.js"></script>
+<script src="city.js"></script>
+</body>
+</html>
