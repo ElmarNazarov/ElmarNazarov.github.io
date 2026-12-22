@@ -272,6 +272,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const NOISES = { roar: ['sawtooth', 190, 55, .75, .16], honk: ['square', 420, 400, .22, .05], tower: ['triangle', 320, 960, .28, .13], coin: ['sine', 900, 1500, .12, .1], crash: ['sawtooth', 140, 40, .3, .14], planet: ['sine', 1200, 200, 1.1, .09], start: ['sawtooth', 60, 260, .9, .09] };
 let audio, loud = true;
 $('#sound').onclick = e => { loud = !loud; e.currentTarget.textContent = LANG.says.sound(loud); e.currentTarget.setAttribute('aria-pressed', loud); };
+window.SOUND = sound; // the arcade uses the same sounds and the same switch
 function sound(what) {
   if (!loud) return;
   try { audio ??= new AudioContext(); audio.resume().catch(() => {}); } catch { return; }
@@ -343,7 +344,7 @@ cards.forEach(a => { a.querySelector('button').onclick = () => { choose(a); soun
 choose(cards[0]);
 
 // ----- camera: one stop per section (position, then target); scrolling flies between them
-const sections = $$('section'), STOPS = [[-5.6, 2.5, -8.6, 0, 1.5, 0], [15, 17, 22, 0, 3, -20], [6.5, 4.6, -9.5, 0, 4.1, 0], [-5.4, 2.2, -5.6, 0, 1.15, 0], [-2.4, 3.1, 9.5, 0, 2.2, -10], [3.6, 1.5, -6.4, 0, 1.6, 0]];
+const sections = $$('section'), STOPS = [[-5.6, 2.5, -8.6, 0, 1.5, 0], [15, 17, 22, 0, 3, -20], [6.5, 4.6, -9.5, 0, 4.1, 0], [-5.4, 2.2, -5.6, 0, 1.15, 0], [-6.6, 2.7, -6.4, 0, 1.5, 0], [-2.4, 3.1, 9.5, 0, 2.2, -10], [3.6, 1.5, -6.4, 0, 1.6, 0]];
 const pos = new THREE.Vector3(), aim = new THREE.Vector3(), toPos = new THREE.Vector3(), toAim = new THREE.Vector3();
 let shiftX = 0, shiftY = 0, zoom = 42, first = true, W = 0, H = 0;
 function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.6 : 1.8)); renderer.setSize(W, H, false); camera.aspect = W / H; }
@@ -354,8 +355,8 @@ function stage(dt) {
   const into = (mid - sections[i].offsetTop) / sections[i].offsetHeight; let a = i, b = i, t = 0;
   if (into > .75 && i < sections.length - 1) { b = i + 1; t = (into - .75) * 2; } else if (into < .25 && i > 0) { a = i - 1; t = .5 + into * 2; }
   t = smooth(clamp(t, 0, 1)); here = lerp(a, b, t);
-  const narrow = W <= 860, side = k => sections[k].dataset.side === 'left' ? -1 : 1, mix = n => lerp(STOPS[a][n], STOPS[b][n], t);
-  let sx = narrow ? 0 : .21 * lerp(side(a), side(b), t), sy = narrow ? .23 : 0, fov = narrow ? 54 : 42;
+  const narrow = W <= 860, side = k => ({ left: -1, right: 1 })[sections[k].dataset.side] || 0, low = k => side(k) ? 0 : .22, mix = n => lerp(STOPS[a][n], STOPS[b][n], t);
+  let sx = narrow ? 0 : .21 * lerp(side(a), side(b), t), sy = narrow ? .23 : lerp(low(a), low(b), t), fov = narrow ? 54 : 42;
   if (document.body.classList.contains('driving')) { toPos.set(game.x * .55, 4.1, 9.4); toAim.set(game.x * .45, 1.2, -13); sx = sy = 0; fov = narrow ? 66 : 54; }
   else { toPos.set(mix(0) + eye.x * 1.6, Math.max(.8, mix(1) - eye.y), mix(2)); toAim.set(mix(3), mix(4), mix(5)); }
   const k = first ? 1 : 1 - Math.exp(-dt * 5); first = false;
@@ -427,6 +428,7 @@ function frame(now) {
   if (hover && !drag && !game.on) { el.style.cursor = pick(hover.clientX, hover.clientY) ? 'pointer' : ''; hover = null; }
   renderer.render(scene, camera);
 }
-renderer.setAnimationLoop(frame);
-document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
+let arcade = false; // the city stands still while a game is open
+const run = () => renderer.setAnimationLoop(document.hidden || arcade ? null : frame);
+run(); document.addEventListener('visibilitychange', run); addEventListener('arcade', e => { arcade = e.detail; run(); });
 })();

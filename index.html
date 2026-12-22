@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;700&family=Michroma&family=Saira:wght@400;500;700&family=Unbounded:wght@300&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
-<script src="lang.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="lang.js?v=3"></script>
 </head>
 <body>
 <canvas id="city" aria-hidden="true"></canvas>
@@ -18,7 +18,7 @@
 <header>
   <a class="name" href="#top" data-t="name">Elmar Nazarov</a>
   <nav aria-label="Sections" data-t-label="sections">
-    <a href="#numbers" data-t="navNumbers">Numbers</a><a href="#projects" data-t="navProjects">Projects</a><a class="only3d" href="#garage" data-t="navGarage">Garage</a><a href="#stack" data-t="navSkills">Skills</a><a href="#contact" data-t="navContact">Contact</a>
+    <a href="#numbers" data-t="navNumbers">Numbers</a><a href="#projects" data-t="navProjects">Projects</a><a class="only3d" href="#garage" data-t="navGarage">Garage</a><a href="#games" data-t="navGames">Games</a><a href="#stack" data-t="navSkills">Skills</a><a href="#contact" data-t="navContact">Contact</a>
   </nav>
   <div class="lang" role="group" aria-label="Language" data-t-label="language"><button lang="en" aria-label="English" aria-pressed="true">EN</button><button lang="ru" aria-label="Русский" aria-pressed="false">RU</button></div>
   <button id="sound" aria-pressed="true">Sound on</button>
@@ -74,6 +74,18 @@
     </div>
   </section>
 
+  <section id="games" data-side="center">
+    <div class="copy">
+      <h2 data-t="games">Arcade</h2>
+      <p data-t="gamesText">Three small games from this city. Play with a finger, a mouse or the keyboard.</p>
+      <div class="games">
+        <button data-game="tower"><canvas aria-hidden="true"></canvas><span class="what"><b data-t="towerGame">Skyscraper</b><span data-t="towerText">Stack the floors. Whatever hangs over is cut off.</span><span class="best"></span></span></button>
+        <button data-game="bugs"><canvas aria-hidden="true"></canvas><span class="what"><b data-t="bugsGame">Bug hunt</b><span data-t="bugsText">Catch the bugs in the windows. Spare the lion.</span><span class="best"></span></span></button>
+        <button data-game="dash"><canvas aria-hidden="true"></canvas><span class="what"><b data-t="dashGame">Lion dash</b><span data-t="dashText">Jump over bugs and boxes, collect commits.</span><span class="best"></span></span></button>
+      </div>
+    </div>
+  </section>
+
   <section id="stack" data-side="left">
     <div class="copy">
       <h2 data-t="stack">What I work with</h2>
@@ -112,8 +124,13 @@
   <h2 id="result">0 commits</h2><p id="best"></p>
   <div class="row"><button class="go" id="again" data-t="again">Drive again</button><button class="plain" id="back" data-t="back">Back to the site</button></div>
 </div>
+<dialog id="arcade" aria-labelledby="gameName">
+  <div class="bar"><b id="gameName"></b><span id="gameTime"></span><span class="score" id="gameScore">0</span><button id="gameClose" aria-label="Close" data-t-label="close">×</button></div>
+  <div class="screen"><canvas id="gameView" tabindex="-1"></canvas><div id="gamePanel"><h2 id="gameResult"></h2><p id="gameText"></p><button class="go" id="gamePlay"></button></div></div>
+</dialog>
 <script>LANG.start()</script>
 <script src="stats.js"></script>
-<script src="city.js?v=2"></script>
+<script src="games.js?v=3"></script>
+<script src="city.js?v=3"></script>
 </body>
 </html>

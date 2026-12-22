@@ -76,6 +76,30 @@ input:focus-visible+span{outline:3px solid var(--amber);outline-offset:3px}
 .links span{width:88px;color:var(--soft)}
 .links a{display:inline-flex;align-items:center;min-height:52px;font-size:19px;font-weight:500;overflow-wrap:anywhere}
 
+/* arcade */
+section[data-side=center]{align-items:flex-end;justify-content:center;padding-bottom:36px}
+#games .copy{width:min(1040px,100%)}#games .copy>p{max-width:none}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.games button{display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:rgba(4,32,27,.7);text-align:left;font-weight:400;font-size:16px;line-height:1.4;transition:transform .2s,border-color .2s}
+.games button:hover{transform:translateY(-4px);border-color:var(--mint)}.games button:active{transform:scale(.98)}
+.games canvas{display:block;width:100%;height:clamp(120px,20vh,190px);flex:none}
+.what{display:flex;flex-direction:column;gap:4px;padding:14px 18px 16px;color:var(--soft)}
+.what b{font-size:20px;line-height:1.2;color:var(--ink)}
+.best{color:var(--amber);font-weight:500}.best:empty{display:none}
+#arcade{width:min(560px,100vw - 24px);height:min(760px,100vh - 24px);height:min(760px,100dvh - 24px);max-width:none;max-height:none;padding:0;border:1px solid var(--mint);border-radius:22px;background:var(--deep);color:var(--ink);overflow:hidden}
+#arcade[open]{display:flex;flex-direction:column;animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+#arcade::backdrop{background:rgba(2,18,15,.72)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.bar{display:flex;align-items:center;gap:18px;padding:6px 8px 6px 20px}
+.bar b{margin-right:auto;font-size:18px}
+#gameTime{color:var(--soft);font-variant-numeric:tabular-nums}
+.score{font-size:26px;font-weight:700;line-height:1;color:var(--mint);font-variant-numeric:tabular-nums}
+#gameClose{width:44px;padding:0;border:0;background:none;font-size:30px}
+.screen{position:relative;flex:1}
+#gameView{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#gamePanel{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(400px,100% - 32px);padding:28px;border-radius:20px;background:rgba(4,30,25,.93);text-align:center}
+#gamePanel[hidden]{display:none}#gamePanel h2{font-size:28px;margin-bottom:12px}
+
 #tip{position:fixed;z-index:4;left:0;top:0;max-width:min(280px,80vw);padding:10px 16px;border-radius:14px;background:var(--ink);color:#04201b;font-weight:500;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .2s}
 #tip.on{opacity:1}
 #hud{position:fixed;z-index:4;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:16px max(4vw,16px);background:linear-gradient(rgba(3,26,22,.92),rgba(3,26,22,0));pointer-events:none}
@@ -88,6 +112,7 @@ input:focus-visible+span{outline:3px solid var(--amber);outline-offset:3px}
 .driving{overflow:hidden}.driving main,.driving header{visibility:hidden}.driving #city{touch-action:none}
 
 @media(max-width:1080px){header,header nav{gap:16px}}
+@media(max-width:940px){header nav{gap:12px;font-size:16px}}
 @media(max-width:860px){
   header{gap:12px}header nav{display:none}.lang{margin-left:auto}
   section,section[data-side=right]{align-items:flex-end;justify-content:center;padding:46vh 16px 28px;padding-top:46svh}
@@ -95,5 +120,6 @@ input:focus-visible+span{outline:3px solid var(--amber);outline-offset:3px}
   #top::before{background:linear-gradient(0deg,rgba(3,26,22,.92),rgba(3,26,22,.6) 40%,rgba(3,26,22,0) 60%)}
 }
 @media(max-width:430px){header{gap:8px}.name{font-size:13px}#sound{padding:0 11px;font-size:14px}}
+@media(max-width:700px){.games{grid-template-columns:1fr;gap:12px}.games button{flex-direction:row;align-items:stretch}.games canvas{width:116px;height:auto;min-height:116px}.what{justify-content:center;padding:12px 14px}}
 @media(max-width:340px){.figures{gap:20px 12px}.figures dd{font-size:21px}#sound{padding:0 9px}.lang button{width:30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before{transition:none!important}}
