@@ -41,6 +41,7 @@ dl{margin:0}dd{margin:0}
 .figures div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .figures dd{font:400 clamp(26px,3vw,40px)/1.2 Michroma,sans-serif;color:var(--mint)}
 .figures dt{color:var(--soft);font-size:16px;line-height:1.35}
+.asof{margin:22px 0 0;color:var(--soft);font-size:16px}
 .projects article{border-top:1px solid var(--line)}
 .projects button{display:block;width:100%;min-height:52px;padding:0;background:none;border:0;text-align:left;font-size:20px;font-weight:700}
 .projects button:hover,.projects .on button{color:var(--mint)}

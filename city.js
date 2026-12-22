@@ -9,6 +9,7 @@ const stats = await fetch(LIVE, { signal: AbortSignal.timeout(2500) })
   .catch(() => window.STATS);
 const put = (k, v) => { $(`[data-stat=${k}]`).textContent = v.toLocaleString('en-US'); };
 put('commits', stats.commits); put('streak', stats.streak.days); put('year', stats.year_total); put('repos', stats.repos);
+$('#asof').textContent = new Date((stats.updated || stats.year.at(-1)[0]) + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Without WebGL or the library the page stays a normal page over a still picture
 let THREE, renderer;
@@ -215,6 +216,14 @@ for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) for (let y = 0; y <= (x 
   const p = Array.from({ length: 22 }, (_, i) => { const y = 1 - 2 * (i + .5) / 22, r = Math.sqrt(1 - y * y), a = i * 2.4; return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(1.5); });
   const links = []; p.forEach((a, i) => { add('data', mesh(new THREE.OctahedronGeometry(.13), i % 4 ? neon : amber, a.x, a.y, a.z)); p.slice(i + 1).forEach(b => a.distanceTo(b) < 1.05 && links.push(a, b)); });
   add('data', new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(links), new THREE.LineBasicMaterial({ color: C.mint })));
+}
+for (let i = 0; i < 4; i++) { // a rollout: steps climbed one at a time, the last one still a plan
+  const x = (i - 1.5) * .8, h = .5 + i * .5;
+  add('rollout', scaled(box, i < 3 ? solid([0x18b8a0, 0x2fe39a, 0xb6f24a][i]) : wire, x, h / 2 - 1.2, 0, .7, h, 1.1), mesh(new THREE.OctahedronGeometry(.16), i < 3 ? neon : amber, x, h - .85, 0));
+}
+for (const s of [-1, 1]) for (let y = 0; y < 4; y++) { // two systems side by side, one record does not match
+  const odd = y === 2, d = mesh(new THREE.CylinderGeometry(.68, .68, .42, 28), odd ? (s < 0 ? amber : red) : solid(s < 0 ? 0x2fe39a : 0x6fd0ff), s * .95, y * .56 - .85, 0);
+  add('state', d); if (s > 0) add('state', scaled(box, odd ? red : neon, 0, y * .56 - .85, 0, odd ? .16 : .56, .05, .05));
 }
 add('chat', mesh(new THREE.TorusKnotGeometry(.85, .24, 110, 12, 2, 3), wire), mesh(new THREE.IcosahedronGeometry(.42, 0), amber));
 for (const s of Object.values(shapes)) { s.userData.size = 0; holo.add(s); }
