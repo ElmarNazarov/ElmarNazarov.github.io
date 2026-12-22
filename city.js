@@ -5,10 +5,10 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const LIVE = 'https://raw.githubusercontent.com/ElmarNazarov/ElmarNazarov/main/data/stats.json';
 const stats = await fetch(LIVE, { signal: AbortSignal.timeout(2500) })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(s => s.year.length && s.streak ? s : Promise.reject('incomplete'))
+  .then(s => s.year.length && s.streak && s.contributions ? s : Promise.reject('incomplete'))
   .catch(() => window.STATS);
 const put = (k, v) => { $(`[data-stat=${k}]`).textContent = v.toLocaleString('en-US'); };
-put('commits', stats.commits); put('streak', stats.streak.days); put('year', stats.year_total); put('repos', stats.repos);
+put('all', Object.values(stats.contributions).reduce((a, b) => a + b, 0)); put('streak', stats.streak.days); put('year', stats.year_total); put('repos', stats.repos);
 $('#asof').textContent = new Date((stats.updated || stats.year.at(-1)[0]) + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Without WebGL or the library the page stays a normal page over a still picture
