@@ -43,16 +43,18 @@ const neon = basic(C.mint), amber = basic(C.amber), red = basic(C.red), tyre = s
 const box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.SphereGeometry(1, 24, 18), tuft = new THREE.IcosahedronGeometry(1, 1);
 let seed = 7;
 const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
-const paintTexture = (w, h, draw) => {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+// Textures are counted pixel by pixel, not drawn on a 2D canvas: Safari adds noise to canvases against tracking, and it shows as coloured dots.
+const paintTexture = (w, h, pixel) => {
+  const d = new Uint8Array(w * h * 4);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) d.set(pixel(x + .5, h - y - .5), i); // rows go from the bottom up
+  const t = new THREE.DataTexture(d, w, h); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 };
 
 // ----- sky: gradient, stars, two planets (one for each way the camera looks), meteors
-scene.background = paintTexture(4, 512, g => {
-  const l = g.createLinearGradient(0, 0, 0, 512);
-  [[0, '#021713'], [.4, '#073a2f'], [.62, '#12705a'], [1, '#0b4537']].forEach(s => l.addColorStop(...s));
-  g.fillStyle = l; g.fillRect(0, 0, 4, 512);
+const SKY = [[0, 2, 23, 19], [.4, 7, 58, 47], [.62, 18, 112, 90], [1, 11, 69, 55]]; // from the top: place, then red, green, blue
+scene.background = paintTexture(4, 512, (x, y) => {
+  const t = y / 512, n = SKY.findIndex(s => s[0] >= t), a = SKY[n - 1], b = SKY[n], k = (t - a[0]) / (b[0] - a[0]);
+  return [1, 2, 3].map(c => Math.round(lerp(a[c], b[c], k))).concat(255);
 });
 const starPos = [];
 for (let i = 0; i < 900; i++) { const a = rnd(0, Math.PI * 2), r = rnd(260, 420); starPos.push(Math.cos(a) * r, rnd(18, 300), Math.sin(a) * r); }
@@ -138,7 +140,7 @@ const shells = Object.fromEntries(Object.entries(BODY).map(([k, [body, cabin]]) 
 const wheelGeo = new THREE.CylinderGeometry(.42, .42, .34, 20).rotateZ(Math.PI / 2), rimGeo = new THREE.TorusGeometry(.27, .035, 6, 20).rotateY(Math.PI / 2);
 const beamGeo = new THREE.ConeGeometry(1.1, 7, 20, 1, true).translate(0, -3.5, 0).rotateX(Math.PI / 2), beamMat = glow(C.amber, .1);
 const underMat = new THREE.MeshBasicMaterial({
-  map: paintTexture(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }),
+  map: paintTexture(128, 128, (x, y) => [255, 255, 255, Math.round(255 * Math.max(0, 1 - Math.hypot(x - 64, y - 64) / 64))]),
   color: C.mint, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false });
 const padGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), thruster = new THREE.TorusGeometry(.4, .09, 8, 24).rotateX(Math.PI / 2);
 function vehicle(kind, color) {
