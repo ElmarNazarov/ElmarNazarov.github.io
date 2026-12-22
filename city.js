@@ -344,7 +344,7 @@ cards.forEach(a => { a.querySelector('button').onclick = () => { choose(a); soun
 choose(cards[0]);
 
 // ----- camera: one stop per section (position, then target); scrolling flies between them
-const sections = $$('section'), STOPS = [[-5.6, 2.5, -8.6, 0, 1.5, 0], [15, 17, 22, 0, 3, -20], [6.5, 4.6, -9.5, 0, 4.1, 0], [-5.4, 2.2, -5.6, 0, 1.15, 0], [-6.6, 2.7, -6.4, 0, 1.5, 0], [-2.4, 3.1, 9.5, 0, 2.2, -10], [3.6, 1.5, -6.4, 0, 1.6, 0]];
+const sections = $$('section'), STOPS = [[-5.6, 2.5, -8.6, 0, 1.5, 0], [15, 17, 22, 0, 3, -20], [6.4, 4.6, -12.4, 0, 3.3, 0], [-5.4, 2.2, -5.6, 0, 1.15, 0], [-6.6, 2.7, -6.4, 0, 1.5, 0], [-2.4, 3.1, 9.5, 0, 2.2, -10], [3.6, 1.5, -6.4, 0, 1.6, 0]];
 const pos = new THREE.Vector3(), aim = new THREE.Vector3(), toPos = new THREE.Vector3(), toAim = new THREE.Vector3();
 let shiftX = 0, shiftY = 0, zoom = 42, first = true, W = 0, H = 0;
 function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.6 : 1.8)); renderer.setSize(W, H, false); camera.aspect = W / H; }
