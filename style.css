@@ -1,25 +1,36 @@
-:root{color-scheme:dark;--deep:#04201b;--panel:rgba(4,30,25,.84);--ink:#eafff4;--soft:#a9d9c5;--mint:#4dffb0;--amber:#ffb547;--line:rgba(125,255,196,.24)}
+:root{color-scheme:dark;--deep:#04201b;--panel:rgba(4,30,25,.84);--ink:#eafff4;--soft:#a9d9c5;--mint:#4dffb0;--amber:#ffb547;--line:rgba(125,255,196,.24);--text:Saira,"Segoe UI",sans-serif;--head:Michroma,"Segoe UI",sans-serif}
+/* Saira and Michroma have no Cyrillic */
+:root:lang(ru){--text:"Exo 2","Segoe UI",sans-serif;--head:Unbounded,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;background:var(--deep)}
-body{margin:0;color:var(--ink);font:400 17px/1.55 Saira,"Segoe UI",sans-serif;overflow-x:clip;background:linear-gradient(#03201b,#0f5a48) fixed}
+html{scroll-behavior:smooth;overflow-anchor:none;background:var(--deep)}
+body{margin:0;color:var(--ink);font:400 17px/1.55 var(--text);overflow-x:clip;background:linear-gradient(#03201b,#0f5a48) fixed}
 /* no WebGL: the same page over a still picture */
 body.flat{background:#04201b url(hero.svg) center top/cover fixed}
 #city{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .flat #city,.flat #drive,.flat #drive2,.flat #sound,.flat .hint,.flat .only3d,.flat #garage{display:none}
-h1,h2{font:400 clamp(32px,4.4vw,52px)/1.1 Michroma,"Segoe UI",sans-serif;margin:0 0 18px;text-wrap:balance}
+h1,h2{font:400 clamp(32px,4.4vw,52px)/1.1 var(--head);margin:0 0 18px;text-wrap:balance}
+h1:lang(ru),h2:lang(ru),.name:lang(ru){font-weight:300}
 h2{font-size:clamp(26px,3.2vw,40px)}
 h3{margin:0;font:inherit}
 p{margin:0 0 18px;max-width:60ch}
 a{color:var(--mint);text-underline-offset:4px}
-button{font:500 17px/1 Saira,"Segoe UI",sans-serif;color:inherit;cursor:pointer;min-height:44px}
+button{font:500 17px/1 var(--text);color:inherit;cursor:pointer;min-height:44px}
 :focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
 
 header{position:fixed;z-index:3;inset:0 0 auto;display:flex;align-items:center;gap:24px;padding:10px max(4vw,16px);background:linear-gradient(rgba(3,26,22,.9),rgba(3,26,22,0))}
 header a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 header nav{display:flex;gap:22px;margin-left:auto}
 header nav a:hover,.name:hover{color:var(--mint)}
-.name{font:400 15px/1 Michroma,sans-serif}
-#sound{background:none;border:1px solid var(--line);border-radius:22px;padding:0 16px;font-size:15px}
+.name{font:400 15px/1 var(--head);white-space:nowrap}
+#sound{background:none;border:1px solid var(--line);border-radius:22px;padding:0 16px;font-size:15px;white-space:nowrap}
+/* the language switch: the pill's front edge leaves first and the back edge catches up, so it stretches on the way */
+.lang{position:relative;flex:none;display:grid;grid-template-columns:1fr 1fr;height:34px;padding:3px;border:1px solid var(--line);border-radius:17px;background:rgba(4,32,27,.6)}
+.lang::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;right:50%;border-radius:14px;background:var(--mint);transition:left .2s cubic-bezier(.3,.7,.3,1),right .42s cubic-bezier(.3,1.3,.5,1) .07s}
+:root:lang(ru) .lang::before{left:50%;right:3px;transition:right .2s cubic-bezier(.3,.7,.3,1),left .42s cubic-bezier(.3,1.3,.5,1) .07s}
+.lang button{position:relative;width:34px;min-height:0;padding:0;border:0;background:none;color:var(--soft);font:700 13px/1 Saira,"Segoe UI",sans-serif;transition:color .25s}
+.lang button::after{content:"";position:absolute;inset:-9px 0}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed=true]{color:#04201b}
 
 main,section{position:relative;z-index:1;pointer-events:none}
 section{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px max(5vw,16px)}
@@ -76,10 +87,13 @@ input:focus-visible+span{outline:3px solid var(--amber);outline-offset:3px}
 #finish .row{justify-content:center;margin:0}#finish p{margin-inline:auto}
 .driving{overflow:hidden}.driving main,.driving header{visibility:hidden}.driving #city{touch-action:none}
 
+@media(max-width:1080px){header,header nav{gap:16px}}
 @media(max-width:860px){
-  header{gap:12px}header nav{display:none}#sound{margin-left:auto}
+  header{gap:12px}header nav{display:none}.lang{margin-left:auto}
   section,section[data-side=right]{align-items:flex-end;justify-content:center;padding:46vh 16px 28px;padding-top:46svh}
   .copy{width:100%;max-width:600px}
   #top::before{background:linear-gradient(0deg,rgba(3,26,22,.92),rgba(3,26,22,.6) 40%,rgba(3,26,22,0) 60%)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:430px){header{gap:8px}.name{font-size:13px}#sound{padding:0 11px;font-size:14px}}
+@media(max-width:340px){.figures{gap:20px 12px}.figures dd{font-size:21px}#sound{padding:0 9px}.lang button{width:30px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before{transition:none!important}}

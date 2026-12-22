@@ -7,9 +7,12 @@ const stats = await fetch(LIVE, { signal: AbortSignal.timeout(2500) })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(s => s.year.length && s.streak && s.contributions ? s : Promise.reject('incomplete'))
   .catch(() => window.STATS);
-const put = (k, v) => { $(`[data-stat=${k}]`).textContent = v.toLocaleString('en-US'); };
-put('all', Object.values(stats.contributions).reduce((a, b) => a + b, 0)); put('streak', stats.streak.days); put('year', stats.year_total); put('repos', stats.repos);
-$('#asof').textContent = new Date((stats.updated || stats.year.at(-1)[0]) + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const put = (k, v) => { const e = $(`[data-stat=${k}]`), label = LANG.says.figures?.[k]; e.textContent = LANG.says.number(v); if (label) e.previousElementSibling.textContent = label(v); };
+const numbers = () => {
+  put('all', Object.values(stats.contributions).reduce((a, b) => a + b, 0)); put('streak', stats.streak.days); put('year', stats.year_total); put('repos', stats.repos);
+  $('#asof').textContent = LANG.says.date(stats.updated || stats.year.at(-1)[0]);
+};
+numbers(); addEventListener('langchange', numbers);
 
 // Without WebGL or the library the page stays a normal page over a still picture
 let THREE, renderer;
@@ -238,7 +241,7 @@ const items = Array.from({ length: 26 }, (_, i) => {
 });
 const TIME = 45, game = { on: false, t: 0, score: 0, x: 0, aim: 0, hit: 0 }, keys = {};
 const respawn = (g, z) => { g.position.set((Math.floor(Math.random() * 3) - 1) * 3.1, g.userData.bad ? .6 : 1.1, z); g.visible = true; };
-const hud = () => { $('#score').textContent = game.score; $('#time').textContent = Math.ceil(game.t); };
+const hud = () => { $('#score').textContent = game.score; $('#time').textContent = Math.ceil(game.t); $('#scoreUnit').textContent = LANG.says.commits(game.score); $('#timeUnit').textContent = LANG.says.seconds(Math.ceil(game.t)); };
 let back = 0;
 function play() {
   if (!document.body.classList.contains('driving')) back = scrollY;
@@ -250,8 +253,8 @@ function stop(done) {
   if (!done) return leave();
   let best = 0;
   try { best = +localStorage.getItem('city-best') || 0; localStorage.setItem('city-best', Math.max(best, game.score)); } catch { /* private mode */ }
-  $('#result').textContent = `${game.score} ${game.score === 1 ? 'commit' : 'commits'}`;
-  $('#best').textContent = game.score > best ? 'That is your new best drive.' : `Your best drive: ${best}.`;
+  $('#result').textContent = `${game.score} ${LANG.says.commits(game.score)}`;
+  $('#best').textContent = LANG.says.best(game.score, best);
   $('#finish').hidden = false; $('#again').focus();
 }
 function leave() { $('#finish').hidden = true; document.body.classList.remove('driving'); scrollTo({ top: back, behavior: 'instant' }); $('#drive').focus({ preventScroll: true }); }
@@ -268,7 +271,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 // ----- sound: made on the fly, only after a click. Wave, from Hz, to Hz, seconds, volume
 const NOISES = { roar: ['sawtooth', 190, 55, .75, .16], honk: ['square', 420, 400, .22, .05], tower: ['triangle', 320, 960, .28, .13], coin: ['sine', 900, 1500, .12, .1], crash: ['sawtooth', 140, 40, .3, .14], planet: ['sine', 1200, 200, 1.1, .09], start: ['sawtooth', 60, 260, .9, .09] };
 let audio, loud = true;
-$('#sound').onclick = e => { loud = !loud; e.currentTarget.textContent = loud ? 'Sound on' : 'Sound off'; e.currentTarget.setAttribute('aria-pressed', loud); };
+$('#sound').onclick = e => { loud = !loud; e.currentTarget.textContent = LANG.says.sound(loud); e.currentTarget.setAttribute('aria-pressed', loud); };
 function sound(what) {
   if (!loud) return;
   try { audio ??= new AudioContext(); audio.resume().catch(() => {}); } catch { return; }
@@ -295,19 +298,18 @@ function pick(x, y) {
     for (let o = hit.object; o; o = o.parent) if (o.userData.tap) return { what: o === ride ? 'ride' : o.userData.tap, o, i: hit.instanceId };
   }
 }
-const CRIES = ['Roar!', 'Hold on tight!', 'Faster!', 'Lion coming through!'];
 function tap(x, y) {
   const p = pick(x, y), u = p?.o.userData;
   if (!p) return;
-  if (p.what === 'lion') { say(CRIES[Math.floor(Math.random() * CRIES.length)], x, y); sound('roar'); hopT = 0; twirl = Math.PI * 2; boost = 1; }
+  if (p.what === 'lion') { const { cries } = LANG.says; say(cries[Math.floor(Math.random() * cries.length)], x, y); sound('roar'); hopT = 0; twirl = Math.PI * 2; boost = 1; }
   if (p.what === 'ride') { sound('start'); hopT = 0; boost = 1; }
   if (p.what === 'car') { sound('honk'); u.spin = Math.PI * 2; u.hop = 0; }
   if (p.what === 'holo') { sound('tower'); holoVel = 14; }
-  if (p.what === 'planet') { sound('planet'); u.kick = 1; meteors.forEach((m, i) => { m.userData.t = -i * .13; }); say('Make a wish', x, y); }
+  if (p.what === 'planet') { sound('planet'); u.kick = 1; meteors.forEach((m, i) => { m.userData.t = -i * .13; }); say(LANG.says.wish, x, y); }
   if (p.what === 'tower') {
-    const w = weeks[p.i], days = w.filter(v => v[1]).length, from = new Date(w[0][0] + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const w = weeks[p.i], days = w.filter(v => v[1]).length;
     hop[p.i] = 0; paintTower(p.i, C.amber); sound('tower');
-    say(`Week of ${from}: ${totals[p.i]} contributions on ${days} ${days === 1 ? 'day' : 'days'}`, x, y);
+    say(LANG.says.week(w[0][0], totals[p.i], days), x, y);
   }
 }
 el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0 }; });
@@ -328,8 +330,13 @@ function radios(host, name, list, html, on) {
     i.name = name; i.id = `${name}-${k.toLowerCase()}`; i.checked = !n; i.onchange = () => { on(k); fit(); hopT = 0; sound('start'); }; $(host).append(l);
   });
 }
-radios('#rides', 'ride', Object.keys(RIDES), k => `<input type="radio"><span>${RIDES[k]}</span>`, k => { kind = k; });
-radios('#paints', 'paint', Object.keys(PAINTS), k => `<input type="radio" aria-label="${k}"><span style="--c:${PAINTS[k]}"></span>`, k => { paint = k; });
+radios('#rides', 'ride', Object.keys(RIDES), k => `<input type="radio"><span data-name="${RIDES[k]}"></span>`, k => { kind = k; });
+radios('#paints', 'paint', Object.keys(PAINTS), k => `<input type="radio" data-name="${k}"><span style="--c:${PAINTS[k]}"></span>`, k => { paint = k; });
+const named = () => {
+  const { names, sound: label } = LANG.says; $('#sound').textContent = label(loud); tip.classList.remove('on');
+  $$('[data-name]').forEach(e => { const n = names[e.dataset.name] || e.dataset.name; if (e.tagName === 'INPUT') e.setAttribute('aria-label', n); else e.textContent = n; });
+};
+named(); addEventListener('langchange', named);
 const cards = $$('#projectList article');
 const choose = a => { shown = a.dataset.holo; holoVel = 9; cards.forEach(c => { c.classList.toggle('on', c === a); c.querySelector('button').setAttribute('aria-expanded', c === a); }); };
 cards.forEach(a => { a.querySelector('button').onclick = () => { choose(a); sound('tower'); }; });
