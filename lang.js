@@ -4,7 +4,7 @@
 (() => {
 const TEXT = {};
 TEXT.ru = {
-  title: 'Эльмар Назаров | Lead Full-Stack инженер, ИИ и ML', name: 'Эльмар Назаров',
+  title: 'Lead Full-Stack и AI/ML инженер - Эльмар Назаров', name: 'Эльмар Назаров',
   about: 'Эльмар Назаров, ведущий full-stack разработчик (Lead Full-Stack Engineer), ИИ и машинное обучение. Python, FastAPI, Django, React, Next.js, LLM-агенты и RAG: от архитектуры до продакшена.',
   sections: 'Разделы', language: 'Язык',
   navNumbers: 'Цифры', navProjects: 'Проекты', navGarage: 'Гараж', navGames: 'Игры', navSkills: 'Навыки', navContact: 'Контакты',
@@ -33,7 +33,7 @@ TEXT.ru = {
   quit: 'Закончить', how: 'Рулите стрелками или ведите пальцем. Собирайте зелёные коммиты и объезжайте красных жуков.', again: 'Ещё заезд', back: 'Вернуться на сайт',
 };
 TEXT.az = {
-  title: 'Elmar Nazarov | Lead Full-Stack mühəndis, AI və ML', name: 'Elmar Nazarov',
+  title: 'Lead Full-Stack və AI/ML mühəndis - Elmar Nazarov', name: 'Elmar Nazarov',
   about: 'Elmar Nazarov, aparıcı full-stack proqramçı (Lead Full-Stack Engineer), süni intellekt və maşın öyrənməsi. Python, FastAPI, Django, React, Next.js, LLM agentləri və RAG: arxitekturadan istifadəyə qədər.',
   sections: 'Bölmələr', language: 'Dil',
   navNumbers: 'Rəqəmlər', navProjects: 'Layihələr', navGarage: 'Qaraj', navGames: 'Oyunlar', navSkills: 'Bacarıqlar', navContact: 'Əlaqə',
@@ -62,7 +62,7 @@ TEXT.az = {
   quit: 'Sürməyi bitir', how: 'Ox düymələri ilə və ya barmağınızla idarə edin. Yaşıl kommitləri yığın, qırmızı böcəklərdən yayının.', again: 'Yenidən sür', back: 'Sayta qayıt',
 };
 TEXT.fr = {
-  title: 'Elmar Nazarov | Lead développeur full-stack, IA et ML', name: 'Elmar Nazarov',
+  title: 'Lead développeur Full-Stack et ingénieur IA/ML - Elmar Nazarov', name: 'Elmar Nazarov',
   about: 'Elmar Nazarov, lead développeur full-stack et ingénieur IA et machine learning. Python, FastAPI, Django, React, Next.js, agents LLM et RAG : de l’architecture à la production.',
   sections: 'Sections', language: 'Langue',
   navNumbers: 'Chiffres', navProjects: 'Projets', navGarage: 'Garage', navGames: 'Jeux', navSkills: 'Compétences', navContact: 'Contact',
