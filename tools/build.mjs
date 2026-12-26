@@ -50,6 +50,7 @@ function seo(l) {
   const t = texts[l], x = LANGS[l], img = `${SITE}/icons/og-${l}.png`, meta = (k, v, a = 'name') => `<meta ${a}="${k}" content="${esc(v)}">`, og = (k, v) => meta('og:' + k, v, 'property');
   return [
     meta('keywords', x.words), meta('author', t.name), meta('robots', 'index, follow, max-image-preview:large, max-snippet:-1'), meta('theme-color', '#04201b'),
+    meta('google-site-verification', '0Ad4e89zErJYLqKS7kdMeBOVWQ-BygfAsCXQr3XNAaE'), // Google Search Console: keep, or the site loses its confirmation
     `<link rel="canonical" href="${url(l)}">`, ...Object.keys(LANGS).map(k => `<link rel="alternate" hreflang="${k}" href="${url(k)}">`), `<link rel="alternate" hreflang="x-default" href="${url('en')}">`,
     '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">', '<link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png">', '<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="manifest" href="/site.webmanifest">',
