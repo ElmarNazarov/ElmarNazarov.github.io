@@ -181,7 +181,7 @@ function lion() {
     const arm = mesh(new THREE.CapsuleGeometry(.1, .42, 4, 10), fur, s * .3, .56, -.28); arm.rotation.set(1.25, 0, -s * .25);
     g.add(arm, scaled(ball, cream, s * .23, .6, -.62, .12));
   }
-  const chin = scaled(ball, cream, 0, -.315, -.52, .115, .1, .105); // two cheeks and a round chin, as on the avatar
+  const chin = scaled(ball, cream, 0, -.292, -.455, .11, .1, .105); // two cheeks and a round chin, as on the avatar
   const visor = mesh(new THREE.CapsuleGeometry(.17, .62, 6, 16).rotateZ(Math.PI / 2), glass, 0, .13, -.42); visor.scale.z = .75;
   head.add(scaled(ball, dark, 0, -.09, -.6, .085, .06, .05), chin, visor, scaled(box, neon, 0, .13, -.56, .62, .045, .02), scaled(box, neon, 0, .31, -.42, .74, .03, .06));
   const wheel = mesh(new THREE.TorusGeometry(.26, .04, 8, 20), tyre, 0, .55, -.64); wheel.rotation.x = -.5;
