@@ -222,7 +222,7 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
           } else if (h.roof && a >= 1 && ripe < 0 && slide(h, a, y, z, -Math.sign(h.x), 0)) { amount[i] = 0; blown[i] = .9; ripe = R(2.5, 6); } // too much of it: it comes down by itself
         }
         if (blown[i]) {
-          blown[i] = Math.max(0, blown[i] - dt); if (amount[i] > .04) { amount[i] *= Math.exp(-dt * 6); if (Math.random() < dt * 28) dust[h.kind]?.burst(h.x, y + .1, z, h.kind === 'snow' ? 4 : 2, h.w * .4, 1.8); }
+          blown[i] = Math.max(0, blown[i] - dt); if (amount[i] > .04) { amount[i] *= Math.exp(-dt * 4); if (Math.random() < dt * 28) dust[h.kind]?.burst(h.x, y + .1, z, h.kind === 'snow' ? 4 : 2, h.w * .4, 1.8); }
         } else if (!calm) amount[i] = Math.min(1, amount[i] + dt / 55 * h.speed);
         const now = amount[i], k = wide(h, now);
         m.setMatrixAt(i, M.compose(V.set(h.x, y + .005, h.z), Q.identity(), h.roof ? S.set(h.w * k, Math.max(.0001, thick(h, now)), h.d * k) : S.set(h.w, h.max * now, h.d).multiplyScalar(Math.max(.001, Math.min(1, now * 3) ** .5))));
@@ -312,6 +312,9 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
 
 // ----- the same weather on the page itself: it gathers on the upper edge of the panels and of the first buttons
 function gatherOnPage(stirred, calm) {
+  // Two ways to sweep the panels: the first one clears the snow at a touch, the new one takes it off in layers, most of it under the pointer.
+  // ?blocks=old shows the first one; to bring it back for everybody, set OLD to true.
+  const OLD = new URLSearchParams(location.search).get('blocks') === 'old';
   const ROOM = 34, STEP = 5, R = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)], dpr = Math.min(2, devicePixelRatio), BITS = PETAL + LEAF;
   if (HEAT === 1) return null;
   const canvas = host => { const c = document.createElement('canvas'); c.className = 'weather'; c.setAttribute('aria-hidden', 'true'); host.append(c); return c; };
@@ -341,7 +344,7 @@ function gatherOnPage(stirred, calm) {
       if (!e.seen) continue; const b = e.c.getBoundingClientRect(), px = x - b.left, py = y - b.top - ROOM; if (px < -20 || px > e.w + 20 || py < -30 || py > 22) continue;
       e.dirty = true;
       if (SNOW) for (let i = Math.max(0, Math.floor((Math.min(px, px - dx) - 13) / STEP)); i < e.h.length && i * STEP < Math.max(px, px - dx) + 13; i++) {
-        const gone = e.h[i] * .55; if (gone < .03) continue; e.h[i] -= gone;
+        const gone = e.h[i] * (OLD ? .55 : .3 * (1 - .6 * Math.min(1, Math.abs(i * STEP - px) / (18 + Math.abs(dx))))); if (gone < .03) continue; e.h[i] -= gone;
         for (let k = 0; k < (1 + gone * 4) * SNOW && loose.length < 420; k++) loose.push({ x: b.left + i * STEP + R(-3, 3), y: b.top + ROOM + curve(e, i * STEP) - R(0, gone * e.max), vx: dx * R(6, 16) + R(-30, 30), vy: dy * R(3, 9) - R(30, 130), size: R(1, 2.7), life: R(.9, 2) });
       }
       e.bits = e.bits.filter(q => { if (Math.abs(q.x - px) > 24 || q.y < -4) return true; loose.push({ x: b.left + q.x, y: b.top + ROOM + curve(e, q.x) - 3, vx: dx * R(5, 13) + R(-40, 40), vy: dy * 4 - R(70, 190), size: q.size, life: R(1.6, 2.8), turn: q.turn, spin: R(-7, 7), color: q.color }); return false; });
