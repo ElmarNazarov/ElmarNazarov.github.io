@@ -1,16 +1,20 @@
 // The season of the city, by the date in Moscow: snow, blossom, heat, rain and leaves, and the New Year from 15 December to 14 January.
 // The pointer is a light wind: it carries what falls, clears the snow from roofs and panels and shakes the trees.
 // One season turns into the next over one to three weeks: every day a little more of the new one.
-// ?season=winter, newyear, spring, summer or autumn shows any of them on any day, ?day=03-04 shows the city on that date.
+// 28 July is City Day: flags over the road, confetti, balloons and fireworks in the evening light.
+// ?season=winter, newyear, spring, summer, autumn or city shows any of them on any day, ?day=03-04 shows the city on that date.
 (() => {
 const NAMES = ['newyear', 'winter', 'spring', 'summer', 'autumn'];
 const date = (month, day) => Math.round((Date.UTC(2001, month - 1, day) - Date.UTC(2001, 0, 1)) / 864e5);
 // when the first turns into the second: the middle of the change and how many days it takes to each side
 const TURNS = [['newyear', 'winter', date(1, 15), 4], ['winter', 'spring', date(3, 1), 10], ['spring', 'summer', date(6, 1), 10], ['summer', 'autumn', date(9, 1), 10], ['autumn', 'winter', date(12, 1), 8], ['winter', 'newyear', date(12, 15), 4]];
+let CITY = 0;
 function today() { // how much of each season there is now, from 0 to 1
   const ask = new URLSearchParams(location.search), asked = ask.get('season'), on = ask.get('day')?.match(/^(\d\d?)-(\d\d?)$/);
+  if (asked === 'city') { CITY = 1; return { summer: 1 }; }
   if (NAMES.includes(asked)) return { [asked]: 1 };
   const p = on ? { month: +on[1], day: +on[2], hour: 12 } : Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Moscow', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(v => [v.type, +v.value]));
+  if (p.month === 7 && p.day === 28) CITY = 1;
   const d = date(p.month, p.day) + p.hour / 24; let now = 'newyear';
   for (const [from, to, middle, side] of TURNS) {
     if (d >= middle + side) { now = to; continue; }
@@ -19,18 +23,19 @@ function today() { // how much of each season there is now, from 0 to 1
   }
   return { [now]: 1 };
 }
-const MIX = today(), part = n => MIX[n] || 0, SNOW = part('winter') + part('newyear'), PETAL = part('spring'), HEAT = part('summer'), LEAF = part('autumn'), FEAST = part('newyear');
-const name = Object.keys(MIX).sort((a, b) => MIX[b] - MIX[a])[0], winter = name === 'winter' || name === 'newyear'; // the main one
+const MIX = today(), part = n => MIX[n] || 0, SNOW = part('winter') + part('newyear'), PETAL = part('spring'), HEAT = part('summer'), LEAF = part('autumn'), FEAST = part('newyear'), PARTY = Math.max(FEAST, CITY);
+const name = CITY ? 'city' : Object.keys(MIX).sort((a, b) => MIX[b] - MIX[a])[0], winter = name === 'winter' || name === 'newyear'; // the main one
 // sky: from the top, place then red, green, blue; the light of the sky, of the ground and of the moon; the ground and the road
 const LOOK = {
   winter: { sky: [[0, 3, 17, 28], [.4, 9, 50, 64], [.62, 58, 122, 128], [1, 30, 84, 88]], fog: 0x245a5e, light: [0xd8f4ff, 0x2b5a5c, 1.6], moon: [0xeaf8ff, 2.1], ground: 0x86b5b3, road: 0x15302f },
   spring: { sky: [[0, 6, 24, 30], [.4, 18, 66, 62], [.62, 126, 118, 118], [1, 60, 92, 78]], fog: 0x2f5c4e, light: [0xffeef4, 0x1a5a3c, 1.8], moon: [0xfff0e6, 2.4], ground: 0x1c5c36, road: 0x0a2620 },
   summer: { sky: [[0, 24, 66, 82], [.18, 78, 104, 96], [.36, 214, 128, 74], [.5, 255, 190, 98], [.62, 255, 206, 124], [1, 150, 112, 62]], fog: 0xb0824a, light: [0xffe9c0, 0x5a6a30, 2.1], moon: [0xffc070, 4], ground: 0x5c7a2c, road: 0x2a3228 },
+  city: { sky: [[0, 12, 12, 44], [.36, 52, 30, 92], [.52, 150, 66, 118], [.62, 236, 128, 112], [1, 96, 58, 88]], fog: 0x5a3768, light: [0xece0ff, 0x3c4a34, 2], moon: [0xffd2a8, 2.8], ground: 0x2f6136, road: 0x18222c },
   autumn: { sky: [[0, 9, 20, 24], [.4, 24, 48, 48], [.62, 96, 84, 62], [1, 54, 62, 48]], fog: 0x2f4640, light: [0xe6ecdc, 0x3a3a22, 1.5], moon: [0xffe2bc, 1.9], ground: 0x33401f, road: 0x0b1c1b },
 };
 document.documentElement.dataset.season = name;
 // the look of the day: the looks of its seasons, mixed
-const looks = Object.entries(MIX).map(([n, k]) => [LOOK[n === 'newyear' ? 'winter' : n], k]), sum = f => looks.reduce((s, [l, k]) => s + f(l) * k, 0);
+const looks = Object.entries(MIX).map(([n, k]) => [LOOK[CITY ? 'city' : n === 'newyear' ? 'winter' : n], k]), sum = f => looks.reduce((s, [l, k]) => s + f(l) * k, 0);
 const tone = f => [16, 8, 0].reduce((c, b) => c | Math.round(sum(l => f(l) >> b & 255)) << b, 0);
 const skyAt = (l, t, c) => { const n = Math.max(1, l.sky.findIndex(s => s[0] >= t)), a = l.sky[n - 1], b = l.sky[n]; return a[c] + (b[c] - a[c]) * (t - a[0]) / (b[0] - a[0]); };
 const look = {
@@ -38,7 +43,10 @@ const look = {
   light: [tone(l => l.light[0]), tone(l => l.light[1]), sum(l => l.light[2])], moon: [tone(l => l.moon[0]), sum(l => l.moon[1])],
 };
 const SEASON = window.SEASON = { name, mix: MIX, look };
-const LEAVES = ['#e8842c', '#d4502a', '#f0b53c', '#a8622a'], PETALS = ['#ffc4dc', '#ffe0ec', '#ff9fc4'], FESTIVE = [0xff4d4d, 0xffc247, 0x4dffb0, 0x59b8ff];
+const LEAVES = ['#e8842c', '#d4502a', '#f0b53c', '#a8622a'], PETALS = ['#ffc4dc', '#ffe0ec', '#ff9fc4'], FESTIVE = [0xff4d4d, 0xffc247, 0x4dffb0, 0x59b8ff], CONFETTI = ['#ff4d4d', '#ffc247', '#4dffb0', '#59b8ff', '#ff8fd0', '#ffffff'];
+if (CITY) { // a line over the name
+  const p = document.createElement('p'), say = () => { p.textContent = LANG.says.cityDay; }; p.className = 'cityday'; say(); addEventListener('langchange', say); document.querySelector('#top .copy').prepend(p);
+}
 
 SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub, road, planets, calm, LEN, solid, basic }) => {
   const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, R = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
@@ -116,12 +124,18 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
     const o = new THREE.LineSegments(g, basic(0xbfe8e0, { transparent: true, opacity: .34, depthWrite: false })); o.frustumCulled = false; scene.add(o);
     return (dt, step) => { f.move(dt, step); for (let i = 0, j = 0, k = 0; i < f.n; i++, j += 3, k += 6) { a[k] = f.p[j]; a[k + 1] = f.p[j + 1]; a[k + 2] = f.p[j + 2]; a[k + 3] = f.p[j] - f.v[j] * .035; a[k + 4] = f.p[j + 1] + .75; a[k + 5] = f.p[j + 2] - f.v[j + 2] * .035 - .12; } g.attributes.position.needsUpdate = true; };
   };
+  const balloons = f => { // they rise, sway on their threads and are pushed by the pointer
+    const geo = join([[new THREE.SphereGeometry(.42, 14, 10).scale(1, 1.18, 1), 0xffffff], [new THREE.ConeGeometry(.09, .12, 6).translate(0, -.53, 0), 0xffffff], [new THREE.CylinderGeometry(.008, .008, 1.1, 3).translate(0, -1.1, 0), 0xffffff]]), o = new THREE.InstancedMesh(geo, solid(0xffffff, { vertexColors: true, roughness: .25, metalness: 0 }), f.n); o.frustumCulled = false; scene.add(o);
+    for (let i = 0; i < f.n; i++) o.setColorAt(i, COL.set(CONFETTI[i % 5]));
+    return (dt, step) => { f.move(dt, step); for (let i = 0; i < f.n; i++) { const near = V.fromArray(f.p, i * 3).distanceTo(camera.position), up = V.y; o.setMatrixAt(i, M.compose(V, Q.setFromEuler(E.set(Math.sin(clock * 1.3 + i) * .12, i, Math.cos(clock * 1.1 + i * 2) * .14)), S.setScalar(Math.max(.001, clamp((near - 5) / 4, 0, 1) * clamp((40 - near) / 10, 0, 1) * clamp(up / 2, 0, 1))))); } o.instanceMatrix.needsUpdate = true; };
+  };
   const leaf = new THREE.ShapeGeometry(new THREE.Shape().moveTo(0, -1).quadraticCurveTo(.85, -.1, 0, 1).quadraticCurveTo(-.85, -.1, 0, -1), 3);
   const air = [], dust = {}, some = (few, many, k) => Math.ceil((small ? few : many) * k); // dust: what flies up when something is touched
   if (!calm) {
     if (SNOW) { air.push(soft(flock(some(700, 1700, SNOW), { fall: 1.5, sway: .7, drift: .22 }), { color: 0xffffff, size: .105 })); dust.snow = flock(some(500, 1100, 1), { fall: 2.6, sway: .3, drift: 1, brief: true }); air.push(soft(dust.snow, { color: 0xf4fffd, size: .17 })); }
     if (PETAL) { air.push(flutter(flock(some(130, 300, PETAL), { fall: .75, sway: 1.1, drift: .2 }), leaf, PETALS, .11)); dust.spring = flock(some(80, 160, 1), { fall: .9, sway: 1, drift: 1, brief: true }); air.push(flutter(dust.spring, leaf, PETALS, .11)); }
     if (HEAT) { const f = flock(some(90, 220, HEAT), { fall: 0, sway: .8, drift: .1 }); air.push(soft(f, { color: 0xffe08a, size: .13, pulse: .9, add: true })); }
+    if (CITY) { const bit = new THREE.PlaneGeometry(1.3, 2); air.push(flutter(flock(some(170, 420, 1), { fall: 1.1, sway: 1, drift: .2 }), bit, CONFETTI, .075)); dust.summer = flock(some(80, 200, 1), { fall: 1.4, sway: 1, drift: 1, brief: true }); air.push(flutter(dust.summer, bit, CONFETTI, .085), balloons(flock(some(16, 34, 1), { fall: -.75, sway: .35, drift: .8, still: .8 }))); }
     if (LEAF) { dust.autumn = flock(some(80, 160, 1), { fall: 1.6, sway: 1.3, drift: 1, brief: true }); air.push(flutter(flock(some(100, 230, LEAF), { fall: 1.3, sway: 1.5, drift: .25 }), leaf, LEAVES, .19), flutter(dust.autumn, leaf, LEAVES, .17), streaks(flock(some(320, 800, LEAF), { fall: 24, sway: .1, drift: .3, reach: .26 }))); }
   }
 
@@ -144,19 +158,35 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
   // ----- trees by the road; they make room for the camera
   const T = 42, trees = [], treeMat = solid(0xffffff, { vertexColors: true, roughness: .9, metalness: 0, flatShading: true });
   const groves = kinds.map(([kind]) => { const m = new THREE.InstancedMesh(TREES[kind](), treeMat, T); m.frustumCulled = false; scene.add(m); return { kind, m }; });
-  for (let i = 0; i < T; i++) trees.push({ x: (i % 2 ? 1 : -1) * (6.75 + (i * 7 % 5) * .1), z: (i >> 1) * LEN * 1.2 / (T / 2) + (i % 2) * 4 - LEN * .8, s: .95 + (i * 13 % 7) * .07, turn: i * 2.1, kick: 0, kind: kindOf((i * .618) % 1), lit: (i * .618 + .3) % 1 < FEAST });
+  for (let i = 0; i < T; i++) trees.push({ x: (i % 2 ? 1 : -1) * (6.75 + (i * 7 % 5) * .1), z: (i >> 1) * LEN * 1.2 / (T / 2) + (i % 2) * 4 - LEN * .8, s: .95 + (i * 13 % 7) * .07, turn: i * 2.1, kick: 0, kind: kindOf((i * .618) % 1), lit: (i * .618 + .3) % 1 < PARTY });
   const SPAN = LEN * 1.2, lights = [];
-  if (FEAST) {
+  if (PARTY) {
     const bulb = (x, y, z, c, r = .06) => [new THREE.OctahedronGeometry(r).translate(x, y, z), c], sets = [[], []];
-    for (let i = 0; i < 34; i++) { const q = i / 34, a = i * 1.15, r = lerp(.93, .12, q); sets[i % 2].push(bulb(Math.cos(a) * r, .62 + q * 2.1, Math.sin(a) * r, FESTIVE[i % 4])); }
-    for (const s of sets) s.push(bulb(0, 3.02, 0, 0xffd75e, .2));
+    for (let i = 0; i < 34; i++) { const q = i / 34, a = i * (CITY ? 2.4 : 1.15), r = CITY ? 1.06 * Math.sin(.35 + q * 2.3) : lerp(.93, .12, q); sets[i % 2].push(bulb(Math.cos(a) * r, CITY ? 1.75 + q * 1.5 : .62 + q * 2.1, Math.sin(a) * r, FESTIVE[i % 4])); }
+    if (!CITY) for (const s of sets) s.push(bulb(0, 3.02, 0, 0xffd75e, .2));
     for (const s of sets) { const m = new THREE.InstancedMesh(join(s), basic(0xffffff, { vertexColors: true }), T); m.frustumCulled = false; scene.add(m); lights.push(m); }
   }
-  // lights along the rails for the New Year
-  const rail = FEAST ? [0, 1].map(k => {
+  // lights along the rails
+  const rail = PARTY ? [0, 1].map(k => {
     const m = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.12), basic(0xffffff), 200); m.frustumCulled = false;
     for (let i = 0; i < 200; i++) { const n = (i >> 1) * 2 + k; m.setMatrixAt(i, M.makeTranslation(i % 2 ? 5.5 : -5.5, .74 + (n % 4 === 2 ? -.02 : .04), n * 1.5 - 170)); m.setColorAt(i, COL.set(FESTIVE[n % 4])); } scene.add(m); return m;
   }) : [];
+
+  // ----- City Day: strings of flags over the road and a banner
+  if (CITY) {
+    const parts = [], tri = (x, y, z, c) => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([x - .27, y, z, x, y - .72, z, x + .27, y, z], 3)); g.computeVertexNormals(); parts.push([g, c]); };
+    for (let k = 0; k < 5; k++) {
+      const z = -(k + .5) / 5 * LEN, high = 7.6, sag = x => high - 1.5 * (1 - (x / 5.9) ** 2);
+      for (const s of [-1, 1]) parts.push([new THREE.CylinderGeometry(.06, .08, high + .2, 6).translate(s * 5.9, high / 2, z), 0xeafff4], [new THREE.SphereGeometry(.16, 8, 6).translate(s * 5.9, high + .2, z), 0xffc247]);
+      for (let i = 0; i < 17; i++) { const x = (i - 8) * .69; tri(x, sag(x), z, CONFETTI[(i + k) % 5]); }
+      for (let i = 0; i < 16; i++) { const a = (i - 8) * .7375, b = a + .7375, l = Math.hypot(b - a, sag(b) - sag(a)); parts.push([new THREE.BoxGeometry(l, .03, .03).rotateZ(Math.atan2(sag(b) - sag(a), b - a)).translate((a + b) / 2, (sag(a) + sag(b)) / 2, z), 0xeafff4]); }
+    }
+    const flags = join(parts), cloth = solid(0xffffff, { vertexColors: true, roughness: .8, metalness: 0, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: .08 });
+    const sheet = document.createElement('canvas'), pen = sheet.getContext('2d'); sheet.width = 1024; sheet.height = 160; const map = new THREE.CanvasTexture(sheet); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    const paint = () => { pen.fillStyle = '#d8344a'; pen.fillRect(0, 0, 1024, 160); pen.strokeStyle = '#ffd75e'; pen.lineWidth = 8; pen.strokeRect(12, 12, 1000, 136); pen.fillStyle = '#fff'; pen.font = '700 88px ' + getComputedStyle(document.body).fontFamily; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(LANG.says.cityDay, 512, 86, 900); map.needsUpdate = true; };
+    paint(); document.fonts.ready.then(paint); addEventListener('langchange', () => setTimeout(paint));
+    for (const b of blocks) { b.add(new THREE.Mesh(flags, cloth)); const m = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.5), new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })); m.position.set(0, 8.3, -LEN * .3); b.add(m); }
+  }
 
   // ----- flowers in the grass
   if (PETAL + HEAT) {
@@ -286,7 +316,7 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
     });
     for (const g of groves) g.m.instanceMatrix.needsUpdate = true;
     lights.forEach((l, k) => { l.instanceMatrix.needsUpdate = true; l.material.color.setScalar(calm ? 1 : .55 + .75 * (.5 + .5 * Math.sin(clock * 2.6 + k * Math.PI))); });
-    rail.forEach((m, k) => { m.position.z = (m.position.z + step) % 12; m.material.color.setScalar((calm ? 1 : .4 + .9 * (.5 + .5 * Math.sin(clock * 2.6 + k * Math.PI))) * FEAST); });
+    rail.forEach((m, k) => { m.position.z = (m.position.z + step) % 12; m.material.color.setScalar((calm ? 1 : .4 + .9 * (.5 + .5 * Math.sin(clock * 2.6 + k * Math.PI))) * PARTY); });
   }
 
   // ----- the cub dresses for the weather
@@ -299,20 +329,21 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
   }
   if (winter || name === 'autumn') { const c = name === 'autumn' ? 0xe8842c : name === 'newyear' ? 0xffffff : 0xe0342f; put(cub, new THREE.TorusGeometry(.33, .1, 8, 20).rotateX(Math.PI / 2), c, 0, .73, -.02, .1); put(cub, new THREE.CapsuleGeometry(.08, .3, 4, 8), c, .3, .66, .34, 1.1); }
   if (name === 'spring') for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; put(head, new THREE.IcosahedronGeometry(.085, 0), [0xff9fc4, 0xffffff, 0xffe27a][i % 3], Math.cos(a) * .38, .5, Math.sin(a) * .34); }
+  if (CITY) { put(head, new THREE.ConeGeometry(.27, .72, 20), 0xff4d8d, 0, .86, .02, -.08); put(head, new THREE.TorusGeometry(.265, .05, 8, 20).rotateX(Math.PI / 2), 0xffd75e, 0, .52, .04, -.08); put(head, new THREE.IcosahedronGeometry(.11, 1), 0xffd75e, 0, 1.24, 0); for (let i = 0; i < 6; i++) { const y = .62 + i * .08, r = .27 * (1.22 - y) / .72 + .01, a = i * 2.1; put(head, new THREE.SphereGeometry(.04, 8, 6), 0x4dffb0, Math.cos(a) * r, y, .02 + Math.sin(a) * r); } }
   if (name === 'summer') { put(head, new THREE.CylinderGeometry(.62, .66, .05, 24), 0xf2d28a, 0, .52, .02, -.08); put(head, new THREE.CylinderGeometry(.27, .34, .3, 20), 0xf2d28a, 0, .68, .02, -.08); put(head, new THREE.CylinderGeometry(.345, .35, .08, 20), 0xe0532f, 0, .57, .02, -.08); }
 
   road.roughness = lerp(road.roughness, .22, LEAF); road.metalness = lerp(road.metalness, .55, LEAF); // wet
   if (HEAT) for (const p of planets) { const { globe, ring } = p.userData; globe.material.color.lerp(COL.set(0xffd27a), HEAT); globe.material.emissive.lerp(COL.set(0xff8a2a), HEAT); ring.material.color.lerp(COL.set(0xffc247), HEAT); }
 
   // ----- fireworks
-  const shots = !FEAST || calm ? [] : Array.from({ length: 7 }, () => {
+  const shots = !PARTY || calm ? [] : Array.from({ length: 7 }, () => {
     const n = 110, dir = Array.from({ length: n }, () => new THREE.Vector3().randomDirection().multiplyScalar(R(.75, 1))), g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     const o = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.6, transparent: true, fog: false, depthWrite: false, blending: THREE.AdditiveBlending })); o.frustumCulled = false; o.visible = false; scene.add(o); return { o, g, dir, t: 9, wait: 0 };
   });
   let nextShot = 2.5;
   const fire = wait => { const s = shots.find(q => q.t > 2.2); if (!s) return; s.t = -wait; s.o.material.color.set(any(FESTIVE)); s.size = R(20, 34); const to = V.copy(FWD).setY(0).normalize(); s.o.position.copy(camera.position).addScaledVector(to, 170).add(S.set(RIGHT.x * R(-85, 85), R(48, 88), RIGHT.z * R(-85, 85))); };
   function sparkle(dt) {
-    if (shots.length && (nextShot -= dt) < 0) { nextShot = R(3.5, 8) / FEAST; fire(0); if (Math.random() < .4) fire(.35); }
+    if (shots.length && (nextShot -= dt) < 0) { nextShot = (CITY ? R(1.6, 4) : R(3.5, 8)) / PARTY; fire(0); if (Math.random() < .4) fire(.35); }
     for (const s of shots) {
       s.t += dt; s.o.visible = s.t > 0 && s.t < 2.2; if (!s.o.visible) continue;
       const q = s.t / 2.2, r = s.size * (1 - (1 - q) ** 3), a = s.g.attributes.position; s.dir.forEach((d, i) => a.setXYZ(i, d.x * r, d.y * r - q * q * 13, d.z * r)); a.needsUpdate = true; s.o.material.opacity = (1 - q) ** 1.3;
@@ -321,7 +352,7 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
 
   // ----- heat: the hot air above the road trembles, and more so around the pointer
   let render = () => renderer.render(scene, camera);
-  if (HEAT && !calm) {
+  if (HEAT && !calm && !CITY) {
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 0 : 4 }), size = new THREE.Vector2(), flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), page = new THREE.Scene();
     const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: rt.texture }, time: { value: 0 }, line: { value: .5 }, aspect: { value: 1 }, at: { value: new THREE.Vector3(9, 9, 0) }, hot: { value: 1 } },
       vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
@@ -357,12 +388,12 @@ function gatherOnPage(stirred, calm) {
   // Two ways to sweep the panels: the first one clears the snow at a touch, the new one takes it off in layers, most of it under the pointer.
   // ?blocks=old shows the first one; to bring it back for everybody, set OLD to true.
   const OLD = new URLSearchParams(location.search).get('blocks') === 'old';
-  const ROOM = 34, STEP = 5, R = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)], dpr = Math.min(2, devicePixelRatio), BITS = PETAL + LEAF;
-  if (HEAT === 1) return null;
+  const ROOM = 34, STEP = 5, R = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)], dpr = Math.min(2, devicePixelRatio), BITS = PETAL + LEAF + CITY;
+  if (HEAT === 1 && !CITY) return null;
   const canvas = host => { const c = document.createElement('canvas'); c.className = 'weather'; c.setAttribute('aria-hidden', 'true'); host.append(c); return c; };
   const sky = canvas(document.body), sg = sky.getContext('2d'); sky.classList.add('loose'); // what the pointer has swept off
   const fit = () => { const w = Math.round(innerWidth * dpr), h = Math.round(sky.clientHeight * dpr); if (h && (sky.width !== w || sky.height !== h)) { sky.width = w; sky.height = h; } }; fit(); addEventListener('resize', fit);
-  const loose = [], shape = (g, x, y, size, turn, color) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.fillStyle = color; g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(.95, -.1, 0, 1); g.quadraticCurveTo(-.95, -.1, 0, -1); g.fill(); g.restore(); };
+  const loose = [], shape = (g, x, y, size, turn, color) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.fillStyle = color; if (CITY) { g.fillRect(-.6, -.9, 1.2, 1.8); g.restore(); return; } g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(.95, -.1, 0, 1); g.quadraticCurveTo(-.95, -.1, 0, -1); g.fill(); g.restore(); };
   const edges = [];
   function edge(el, host, round, max) {
     const c = canvas(host), e = { el, c, g: c.getContext('2d'), round, max, h: new Float32Array(1), bits: [], drops: [], w: 0, seen: false, dirty: true };
@@ -376,7 +407,7 @@ function gatherOnPage(stirred, calm) {
     edges.push(e);
   }
   const curve = (e, x) => { const d = Math.max(0, e.round - Math.min(x, e.w - x)); return e.round - Math.sqrt(Math.max(0, e.round * e.round - d * d)); }; // the rounded corner
-  const bit = (e, down = 0) => { const fall = Math.random() * BITS < LEAF; return { x: R(e.round * .5, e.w - e.round * .5), y: down ? 0 : -ROOM, size: fall ? R(6, 9) : R(4, 6), turn: R(-1.9, -1.2), color: any(fall ? LEAVES : PETALS) }; };
+  const bit = (e, down = 0) => { const fall = Math.random() * BITS < LEAF; return { x: R(e.round * .5, e.w - e.round * .5), y: down ? 0 : -ROOM, size: fall ? R(6, 9) : R(4, 6), turn: R(-1.9, -1.2), color: any(CITY ? CONFETTI : fall ? LEAVES : PETALS) }; };
   for (const el of document.querySelectorAll('section:not(#top) .copy')) edge(el, el, 20, 17 * SNOW);
   for (const el of document.querySelectorAll('#top .row > :not(canvas)')) edge(el, el.parentElement, 26, 10 * SNOW);
 

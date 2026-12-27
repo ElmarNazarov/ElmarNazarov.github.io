@@ -97,7 +97,7 @@ section[data-side=center]{align-items:flex-end;justify-content:center;padding-bo
 #arcade::backdrop{background:rgba(2,18,15,.72)}
 @keyframes pop{from{opacity:0;transform:scale(.94)}}
 .bar{display:flex;align-items:center;gap:18px;padding:6px 8px 6px 20px}
-.bar b{margin-right:auto;font-size:18px}
+.bar b{margin-right:auto;font-size:18px;white-space:nowrap}@media(max-width:420px){.bar{gap:10px;padding-left:16px}.bar b{font-size:17px}}
 #gameTime{color:var(--soft);font-variant-numeric:tabular-nums}
 .score{font-size:26px;font-weight:700;line-height:1;color:var(--mint);font-variant-numeric:tabular-nums}
 #gameClose{width:44px;padding:0;border:0;background:none;font-size:30px}
@@ -130,3 +130,4 @@ section[data-side=center]{align-items:flex-end;justify-content:center;padding-bo
 @media(max-width:700px){.games{grid-template-columns:1fr;gap:12px}.games button{flex-direction:row;align-items:stretch}.games canvas{width:116px;height:auto;min-height:116px}.what{justify-content:center;padding:12px 14px}}
 @media(max-width:340px){.figures{gap:20px 12px}.figures dd{font-size:21px}#sound{padding:0 9px}.lang{grid-template-columns:repeat(4,28px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before{transition:none!important}}
+.cityday{margin:0 0 10px;color:var(--amber);font-size:20px;font-weight:700}
