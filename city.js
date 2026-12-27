@@ -178,13 +178,13 @@ function lion() {
   for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2 + .3; head.add(scaled(tuft, mane, Math.cos(a) * .42, Math.sin(a) * .42, .38, .3)); }
   for (const s of [-1, 1]) {
     head.add(scaled(ball, fur, s * .45, .56, -.1, .19, .19, .1), scaled(ball, dark, s * .45, .56, -.17, .1, .1, .06), scaled(ball, cream, s * .12, -.2, -.47, .17, .14, .14));
-    const arm = mesh(new THREE.CapsuleGeometry(.1, .42, 4, 10), fur, s * .3, .6, -.28); arm.rotation.set(1.25, 0, -s * .25);
-    g.add(arm, scaled(ball, cream, s * .22, .68, -.6, .12));
+    const arm = mesh(new THREE.CapsuleGeometry(.1, .42, 4, 10), fur, s * .3, .56, -.28); arm.rotation.set(1.25, 0, -s * .25);
+    g.add(arm, scaled(ball, cream, s * .23, .6, -.62, .12));
   }
-  const smile = mesh(new THREE.TorusGeometry(.1, .018, 6, 14, Math.PI), dark, 0, -.24, -.6); smile.rotation.z = Math.PI;
+  const chin = scaled(ball, cream, 0, -.315, -.52, .115, .1, .105); // two cheeks and a round chin, as on the avatar
   const visor = mesh(new THREE.CapsuleGeometry(.17, .62, 6, 16).rotateZ(Math.PI / 2), glass, 0, .13, -.42); visor.scale.z = .75;
-  head.add(scaled(ball, dark, 0, -.09, -.6, .085, .06, .05), smile, visor, scaled(box, neon, 0, .13, -.56, .62, .045, .02), scaled(box, neon, 0, .31, -.42, .74, .03, .06));
-  const wheel = mesh(new THREE.TorusGeometry(.26, .04, 8, 20), tyre, 0, .62, -.62); wheel.rotation.x = -.5;
+  head.add(scaled(ball, dark, 0, -.09, -.6, .085, .06, .05), chin, visor, scaled(box, neon, 0, .13, -.56, .62, .045, .02), scaled(box, neon, 0, .31, -.42, .74, .03, .06));
+  const wheel = mesh(new THREE.TorusGeometry(.26, .04, 8, 20), tyre, 0, .55, -.64); wheel.rotation.x = -.5;
   const rope = mesh(new THREE.CapsuleGeometry(.05, .8, 4, 8), fur, 0, .4, .3); rope.rotation.x = .65;
   tail.add(rope, scaled(tuft, mane, 0, .78, .6, .17)); g.add(scaled(ball, fur, 0, .42, .12, .42, .5, .36), wheel);
   g.userData = { tap: 'lion', head, tail }; return g;

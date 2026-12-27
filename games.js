@@ -24,8 +24,7 @@ function lion(x, y, r, turn = 0) {
   within(x, y, turn, r, () => {
     for (let i = 0; i < 12; i++) dot(Math.cos(i / 12 * TAU) * .92, Math.sin(i / 12 * TAU) * .92, .42, i % 2 ? '#cf7020' : '#b95f16');
     for (const s of [-1, 1]) { dot(s * .74, -.82, .34, '#f7c873'); dot(s * .74, -.82, .18, '#5a2c12'); }
-    dot(0, 0, .95, '#f7c873'); for (const s of [-1, 1]) dot(s * .2, .42, .27, '#fff1d2');
-    g.strokeStyle = '#5a2c12'; g.lineWidth = .07; g.beginPath(); g.arc(0, .5, .2, .3, Math.PI - .3); g.stroke();
+    dot(0, 0, .95, '#f7c873'); dot(0, .67, .17, '#ecd6ac'); for (const s of [-1, 1]) dot(s * .2, .42, .27, '#fff1d2');
     slab(-.8, -.42, 1.6, .5, .25, '#06231d'); slab(-.6, -.26, 1.1, .1, .05, MINT); dot(0, .24, .14, '#5a2c12');
   });
 }
