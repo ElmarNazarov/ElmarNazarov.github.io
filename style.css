@@ -77,6 +77,11 @@ input:focus-visible+span{outline:3px solid var(--amber);outline-offset:3px}
 .links span{width:88px;color:var(--soft)}
 .links a{display:inline-flex;align-items:center;min-height:52px;font-size:19px;font-weight:500;overflow-wrap:anywhere}
 
+/* snow, leaves and petals on the panels (seasons.js) */
+.copy,.copy .row{position:relative}
+.weather{position:absolute;pointer-events:none!important}
+.weather.loose{position:fixed;z-index:2;inset:0;width:100%;height:100%}
+
 /* arcade */
 section[data-side=center]{align-items:flex-end;justify-content:center;padding-bottom:36px}
 #games .copy{width:min(1040px,100%)}#games .copy>p{max-width:none}

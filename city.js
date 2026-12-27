@@ -29,9 +29,10 @@ const RIDES = { cub: 'Kart', racer: 'Racer', truck: 'Truck', hover: 'Hovercar' }
 
 // ----- small helpers
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 900);
-scene.fog = new THREE.Fog(C.sky, 40, 190);
-scene.add(new THREE.HemisphereLight(0xc8fff0, 0x0a3a2e, 1.7));
-const moon = new THREE.DirectionalLight(0xe6fff2, 2.4);
+const mood = window.SEASON?.look || { sky: [[0, 2, 23, 19], [.4, 7, 58, 47], [.62, 18, 112, 90], [1, 11, 69, 55]], fog: C.sky, light: [0xc8fff0, 0x0a3a2e, 1.7], moon: [0xe6fff2, 2.4], ground: 0x06302a, road: C.road }; // seasons.js
+scene.fog = new THREE.Fog(mood.fog, 40, 190);
+scene.add(new THREE.HemisphereLight(...mood.light));
+const moon = new THREE.DirectionalLight(...mood.moon);
 moon.position.set(14, 18, -16);
 scene.add(moon);
 const basic = (color, o = {}) => new THREE.MeshBasicMaterial({ color, ...o });
@@ -51,7 +52,7 @@ const paintTexture = (w, h, pixel) => {
 };
 
 // ----- sky: gradient, stars, two planets (one for each way the camera looks), meteors
-const SKY = [[0, 2, 23, 19], [.4, 7, 58, 47], [.62, 18, 112, 90], [1, 11, 69, 55]]; // from the top: place, then red, green, blue
+const SKY = mood.sky; // from the top: place, then red, green, blue
 scene.background = paintTexture(4, 512, (x, y) => {
   const t = y / 512, n = SKY.findIndex(s => s[0] >= t), a = SKY[n - 1], b = SKY[n], k = (t - a[0]) / (b[0] - a[0]);
   return [1, 2, 3].map(c => Math.round(lerp(a[c], b[c], k))).concat(255);
@@ -74,8 +75,9 @@ const meteors = Array.from({ length: 14 }, () => {
 
 // ----- road
 const LEN = 220, flat = (w, h, mat, y) => { const m = mesh(new THREE.PlaneGeometry(w, h), mat, 0, y); m.rotation.x = -Math.PI / 2; scene.add(m); };
-flat(11, 700, solid(C.road, { roughness: .6 }), 0);
-flat(900, 900, solid(0x06302a, { roughness: 1 }), -.06);
+const roadMat = solid(mood.road, { roughness: .6 });
+flat(11, 700, roadMat, 0);
+flat(900, 900, solid(mood.ground, { roughness: 1 }), -.06);
 for (const s of [-1, 1]) scene.add(scaled(box, neon, s * 5.5, .5, 0, .16, .16, 700), scaled(box, solid(0x0d4a3c), s * 5.5, .2, 0, .3, .42, 700));
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), COL = new THREE.Color();
 const dashes = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .02, 2.6), basic(0x8fd8bd), 140);
@@ -93,8 +95,10 @@ const blocks = [-1, 0, 1].map(k => {
   const towers = make(towerMat, N), floors = make(floorMat, N * 7), far = make(farMat, 150);
   towers.userData.tap = 'tower'; g.userData = { k, towers, floors, far }; scene.add(g); return g;
 });
+const tall = [], spots = [], far = []; // roofs, for the snow
 function raise(i, lift = 0) {
   const x = (i % 2 ? 1 : -1) * (9.6 + (i % 3) * .9), z = -(i + .5) / N * LEN, h = (4 + 19 * totals[i] / bestWeek) * (1 + lift);
+  tall[i] = h; spots[i] = [x, z];
   for (const { userData: { towers, floors } } of blocks) {
     towers.setMatrixAt(i, M.compose(V.set(x, 0, z), Q, S.set(3.4, h, 3.2)));
     for (let d = 0; d < 7; d++) floors.setMatrixAt(i * 7 + d, M.compose(V.set(x, h * (d + .75) / 8, z), Q, S.set(3.48, h * .045, 3.28)));
@@ -112,7 +116,7 @@ weeks.forEach((w, i) => {
   }
 });
 for (let i = 0; i < 150; i++) {
-  M.compose(V.set((i % 2 ? 1 : -1) * rnd(19, 64), 0, -rnd(0, LEN)), Q, S.set(rnd(4, 9), rnd(4, 24), rnd(4, 9)));
+  M.compose(V.set((i % 2 ? 1 : -1) * rnd(19, 64), 0, -rnd(0, LEN)), Q, S.set(rnd(4, 9), rnd(4, 24), rnd(4, 9))); far.push([V.x, V.z, S.x, S.y, S.z]);
   for (const b of blocks) b.userData.far.setMatrixAt(i, M);
 }
 
@@ -308,7 +312,7 @@ function tap(x, y) {
   if (p.what === 'ride') { sound('start'); hopT = 0; boost = 1; }
   if (p.what === 'car') { sound('honk'); u.spin = Math.PI * 2; u.hop = 0; }
   if (p.what === 'holo') { sound('tower'); holoVel = 14; }
-  if (p.what === 'planet') { sound('planet'); u.kick = 1; meteors.forEach((m, i) => { m.userData.t = -i * .13; }); say(LANG.says.wish, x, y); }
+  if (p.what === 'planet') { sound('planet'); u.kick = 1; meteors.forEach((m, i) => { m.userData.t = -i * .13; }); weather?.party(); say(LANG.says.wish, x, y); }
   if (p.what === 'tower') {
     const w = weeks[p.i], days = w.filter(v => v[1]).length;
     hop[p.i] = 0; paintTower(p.i, C.amber); sound('tower');
@@ -366,6 +370,8 @@ function stage(dt) {
   camera.position.copy(pos); if (!calm) camera.position.x += Math.sin(game.hit * 70) * game.hit * .5;
   camera.lookAt(aim); camera.fov = zoom; camera.setViewOffset(W, H, shiftX * W, shiftY * H, W, H);
 }
+
+const weather = window.SEASON?.start({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub, road: roadMat, planets, calm, LEN, solid, basic });
 
 // ----- every frame
 let travel = 30, last = 0, clock = 0;
@@ -428,7 +434,7 @@ function frame(now) {
   game.hit = Math.max(0, game.hit - dt);
   stage(dt);
   if (hover && !drag && !game.on) { el.style.cursor = pick(hover.clientX, hover.clientY) ? 'pointer' : ''; hover = null; }
-  renderer.render(scene, camera);
+  if (weather) weather.frame(dt, step); else renderer.render(scene, camera);
 }
 let arcade = false; // the city stands still while a game is open
 const run = () => renderer.setAnimationLoop(document.hidden || arcade ? null : frame);
