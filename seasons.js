@@ -47,10 +47,10 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
 
   // ----- the wind of the pointer, in screen units (-1 to 1) a second
   const wind = { x: 9, y: 9, px: 9, py: 9, vx: 0, vy: 0, dx: 0, dy: 0, on: 0 }, stirred = [];
-  let lastX = null, lastY = null;
+  let lastX = null, lastY = null; const tallness = () => renderer.domElement.clientHeight;
   addEventListener('pointermove', e => {
-    if (lastX === null) { wind.px = e.clientX / innerWidth * 2 - 1; wind.py = 1 - e.clientY / innerHeight * 2; } else { wind.dx += (e.clientX - lastX) / innerWidth * 2; wind.dy -= (e.clientY - lastY) / innerHeight * 2; for (const f of stirred) f(e.clientX, e.clientY, e.clientX - lastX, e.clientY - lastY); }
-    lastX = e.clientX; lastY = e.clientY; wind.x = lastX / innerWidth * 2 - 1; wind.y = 1 - lastY / innerHeight * 2;
+    if (lastX === null) { wind.px = e.clientX / innerWidth * 2 - 1; wind.py = 1 - e.clientY / tallness() * 2; } else { wind.dx += (e.clientX - lastX) / innerWidth * 2; wind.dy -= (e.clientY - lastY) / tallness() * 2; for (const f of stirred) f(e.clientX, e.clientY, e.clientX - lastX, e.clientY - lastY); }
+    lastX = e.clientX; lastY = e.clientY; wind.x = lastX / innerWidth * 2 - 1; wind.y = 1 - lastY / tallness() * 2;
   }, { passive: true });
   const gone = () => { lastX = lastY = null; wind.px = 9; }; addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') gone(); }); addEventListener('pointercancel', gone); document.documentElement.addEventListener('pointerleave', gone);
   const onScreen = (x, y, z) => { const e = VP.elements, w = e[3] * x + e[7] * y + e[11] * z + e[15]; return w < .3 ? null : [(e[0] * x + e[4] * y + e[8] * z + e[12]) / w, (e[1] * x + e[5] * y + e[9] * z + e[13]) / w, w]; };
@@ -186,10 +186,10 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
     }));
   }
   const snowOnRoofs = roofs.length ? layRoofs() : null;
-  // Every roof has its own field of 10 by 10 heights, so the pointer clears just the place it passes over.
+  // Every roof has its own field of 10 by 10 heights (6 by 6 on a phone), so the pointer clears just the place it passes over.
   // The heights live in a texture, a row for each roof, and the vertex shader lifts the snow by them.
   function layRoofs() {
-    const G = 10, CELLS = G * G, NR = roofs.length, high = new Float32Array(CELLS * NR * 3), next = new Float32Array(CELLS), fresh = new Float32Array(CELLS * NR), dusty = new THREE.Color('#eefaf8');
+    const G = small ? 6 : 10, CELLS = G * G, NR = roofs.length, high = new Float32Array(CELLS * NR * 3), next = new Float32Array(CELLS), fresh = new Float32Array(CELLS * NR), dusty = new THREE.Color('#eefaf8');
     roofs.forEach((h, r) => { h.speed = R(.7, 1.3); const base = calm ? .8 : R(.25, .7); for (let c = 0; c < CELLS; c++) fresh[r * CELLS + c] = clamp(base + .12 * Math.sin(c % G * .9 + r) + .1 * Math.cos((c / G | 0) * 1.1 + r * 2), .05, 1); });
     for (let k = 0; k < 3; k++) high.set(fresh, k * CELLS * NR);
     const map = new THREE.DataTexture(high, CELLS, NR * 3, THREE.RedFormat, THREE.FloatType); map.needsUpdate = true;
@@ -206,9 +206,9 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
       s.uniforms.high = { value: map };
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         uniform highp sampler2D high; attribute vec2 cell, side; attribute float row, deep; attribute vec3 bare; varying float vSnow; varying vec3 vBare;
-        float lie(vec2 c) { c = clamp(c, 0., 9.); vec2 e = min(c, 9. - c); return texelFetch(high, ivec2(int(c.x + c.y * 10. + .5), int(row + .5)), 0).r * deep * (.45 + .55 * smoothstep(0., 2.5, min(e.x, e.y))); }`)
+        float lie(vec2 c) { c = clamp(c, 0., ${G - 1}.); vec2 e = min(c, ${G - 1}. - c); return texelFetch(high, ivec2(int(c.x + c.y * ${G}. + .5), int(row + .5)), 0).r * deep * (.45 + .55 * smoothstep(0., ${small ? '1.5' : '2.5'}, min(e.x, e.y))); }`)
         .replace('#include <beginnormal_vertex>', `float top = lie(cell);
-        vec3 objectNormal = side == vec2(0.) ? normalize(vec3((lie(cell - vec2(1., 0.)) - lie(cell + vec2(1., 0.))) * 4.5, 1., (lie(cell - vec2(0., 1.)) - lie(cell + vec2(0., 1.))) * 4.5)) : vec3(side.x, 0., side.y);`)
+        vec3 objectNormal = side == vec2(0.) ? normalize(vec3((lie(cell - vec2(1., 0.)) - lie(cell + vec2(1., 0.))) * ${(G - 1) / 2}, 1., (lie(cell - vec2(0., 1.)) - lie(cell + vec2(0., 1.))) * ${(G - 1) / 2})) : vec3(side.x, 0., side.y);`)
         .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, position.y * top + .012, position.z); vSnow = top; vBare = bare;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSnow; varying vec3 vBare;')
         .replace('#include <color_fragment>', '#include <color_fragment>\nif (vSnow < .012) discard; diffuseColor.rgb = mix(vBare, vec3(.855, .955, .94), smoothstep(.01, .2, vSnow));');
@@ -219,15 +219,16 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
       g.setAttribute('row', own(1, (_, r) => k * NR + r)).setAttribute('deep', own(1, h => h.max)).setAttribute('bare', own(3, h => COL.set(h.bare).toArray()));
       const m = new THREE.InstancedMesh(g, mat, NR); m.frustumCulled = false; b.add(m); return m;
     });
-    let waited = 0;
+    let waited = 0; const stood = new Float32Array(NR).fill(-1);
     return {
       moved() { high.copyWithin(CELLS * NR, 0, CELLS * NR * 2); high.set(fresh, 0); map.needsUpdate = true; }, // the city went one stretch on
       frame(dt) {
         const sweeping = !calm && wind.px < 5 && Math.hypot(wind.x - wind.px, wind.y - wind.py) > .0015, aspect = camera.aspect, ax = (wind.x - wind.px) * aspect, ay = wind.y - wind.py, long = ax * ax + ay * ay || 1, BRUSH = small ? .1 : .068, e = VP.elements;
-        blocks.forEach((b, k) => {
+        roofs.forEach((h, r) => { const y = h.i === undefined ? h.y : tall[h.i]; if (y === stood[r]) return; stood[r] = y; M.compose(V.set(h.x, y, h.z), Q.identity(), S.set(h.w, 1, h.d)); for (const m of meshes) { m.setMatrixAt(r, M); m.instanceMatrix.needsUpdate = true; } });
+        if (sweeping) blocks.forEach((b, k) => {
           roofs.forEach((h, r) => {
-            const y = h.i === undefined ? h.y : tall[h.i], z = h.z + b.position.z; meshes[k].setMatrixAt(r, M.compose(V.set(h.x, y, h.z), Q.identity(), S.set(h.w, 1, h.d)));
-            if (!sweeping || Math.abs(z - camera.position.z) > 120) return;
+            const y = h.i === undefined ? h.y : tall[h.i], z = h.z + b.position.z;
+            if ( Math.abs(z - camera.position.z) > 120) return;
             const mid = onScreen(h.x, y, z); if (!mid) return;
             const off = Math.max(0, Math.hypot((mid[0] - wind.x) * aspect, mid[1] - wind.y) - Math.sqrt(long)); if (off > BRUSH + h.w * 1.1 / (mid[2] * tan)) return;
             const o = (k * NR + r) * CELLS, force = Math.min(mid[2], 26) * tan * .5, gx = clamp(wind.vx * aspect * force, -13, 13), gy = clamp(wind.vy * force, -8, 8);
@@ -241,9 +242,8 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
             }
             map.needsUpdate = true;
           });
-          meshes[k].instanceMatrix.needsUpdate = true;
         });
-        if (calm || (waited += dt) < .07) return;
+        if (calm || (waited += dt) < (small ? .16 : .07)) return;
         const even = Math.min(.4, waited * .5); // it falls everywhere and slowly evens out
         for (let r = 0; r < NR * 3; r++) {
           const o = r * CELLS, add = waited / 45 * roofs[r % NR].speed;
@@ -254,19 +254,20 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
       },
     };
   }
-  let lastZ = blocks[1].position.z;
+  let lastZ = blocks[1].position.z, idle = 9;
   function gather(dt) {
     // the city has moved on by one stretch: what lies on the roofs moves with it
     if (blocks[1].position.z < lastZ - LEN / 2) { snowOnRoofs?.moved(); for (const set of heaps) { const { amount, blown } = set[2]; for (const k of [2, 1]) { set[k].amount = set[k - 1].amount; set[k].blown = set[k - 1].blown; } amount.set(set[0].list.map(h => h.start)); blown.fill(0); set[0].amount = amount; set[0].blown = blown; } }
     lastZ = blocks[1].position.z;
     const moving = Math.hypot(wind.vx, wind.vy) > .25; snowOnRoofs?.frame(dt);
+    idle += dt; if (!moving && idle < .12 && !heaps.some(set => set.some(s => s.blown.some(v => v)))) return; const past = Math.max(dt, idle); idle = 0;
     for (const set of heaps) for (const { b, m, list, amount, blown } of set) {
       list.forEach((h, i) => {
         const y = h.y, z = h.z + b.position.z;
         if (moving && amount[i] > .1 && !blown[i] && Math.abs(z - camera.position.z) < 95) { const q = onScreen(h.x, y + .3, z); if (q && Math.hypot((q[0] - wind.x) * camera.aspect, q[1] - wind.y) < Math.max(.055, h.w * .62 / (q[2] * tan))) blown[i] = .7; }
         if (blown[i]) {
           blown[i] = Math.max(0, blown[i] - dt); if (amount[i] > .04) { amount[i] *= Math.exp(-dt * 4); if (Math.random() < dt * 28) dust[h.kind]?.burst(h.x, y + .1, z, h.kind === 'snow' ? 4 : 2, h.w * .4, 1.8); }
-        } else if (!calm) amount[i] = Math.min(1, amount[i] + dt / 55 * h.speed);
+        } else if (!calm) amount[i] = Math.min(1, amount[i] + past / 55 * h.speed);
         const now = amount[i]; m.setMatrixAt(i, M.compose(V.set(h.x, y + .005, h.z), Q.identity(), S.set(h.w, h.max * now, h.d).multiplyScalar(Math.max(.001, Math.min(1, now * 3) ** .5))));
       });
       m.instanceMatrix.needsUpdate = true;
@@ -360,7 +361,7 @@ function gatherOnPage(stirred, calm) {
   if (HEAT === 1) return null;
   const canvas = host => { const c = document.createElement('canvas'); c.className = 'weather'; c.setAttribute('aria-hidden', 'true'); host.append(c); return c; };
   const sky = canvas(document.body), sg = sky.getContext('2d'); sky.classList.add('loose'); // what the pointer has swept off
-  const fit = () => { sky.width = innerWidth * dpr; sky.height = innerHeight * dpr; }; fit(); addEventListener('resize', fit);
+  const fit = () => { const w = Math.round(innerWidth * dpr), h = Math.round(sky.clientHeight * dpr); if (h && (sky.width !== w || sky.height !== h)) { sky.width = w; sky.height = h; } }; fit(); addEventListener('resize', fit);
   const loose = [], shape = (g, x, y, size, turn, color) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.fillStyle = color; g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(.95, -.1, 0, 1); g.quadraticCurveTo(-.95, -.1, 0, -1); g.fill(); g.restore(); };
   const edges = [];
   function edge(el, host, round, max) {
@@ -417,8 +418,8 @@ function gatherOnPage(stirred, calm) {
         g.fillStyle = 'rgba(200,240,232,.75)'; e.drops = e.drops.filter(q => (q.t += dt) < .4); for (const q of e.drops) { q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.fillRect(q.x, q.y, 1.6, 1.6); }
       }
     }
-    if (!loose.length && !was) return; was = loose.length > 0;
-    sg.setTransform(dpr, 0, 0, dpr, 0, 0); sg.clearRect(0, 0, innerWidth, innerHeight);
+    if (!loose.length && !was) return; if (!was) { sky.style.display = 'block'; fit(); } was = loose.length > 0; if (!was) { sky.style.display = 'none'; return; } // no empty layer over the page
+    sg.setTransform(dpr, 0, 0, dpr, 0, 0); sg.clearRect(0, 0, sky.width, sky.height);
     for (let i = loose.length - 1; i >= 0; i--) {
       const q = loose[i]; q.life -= dt; if (q.life <= 0) { loose.splice(i, 1); continue; }
       const drag = Math.exp(-dt * 1.7); q.vx *= drag; q.vy = q.vy * drag + (q.color ? 130 : 190) * dt; q.x += q.vx * dt; q.y += q.vy * dt; sg.globalAlpha = Math.min(1, q.life * 1.8);

@@ -299,7 +299,7 @@ function say(text, x, y) {
   clearTimeout(tipTimer); tipTimer = setTimeout(() => tip.classList.remove('on'), 3200);
 }
 function pick(x, y) {
-  at.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(at, camera);
+  at.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(at, camera);
   for (const hit of ray.intersectObjects([car, ...traffic, ...(holo.visible ? [holo] : []), ...planets, ...blocks.map(b => b.userData.towers)], true)) {
     if (hit.object.material === beamMat || hit.object.material === underMat || hit.object === cone) continue;
     for (let o = hit.object; o; o = o.parent) if (o.userData.tap) return { what: o === ride ? 'ride' : o.userData.tap, o, i: hit.instanceId };
@@ -352,11 +352,31 @@ choose(cards[0]);
 // ----- camera: one stop per section (position, then target); scrolling flies between them
 const sections = $$('section'), STOPS = [[-5.6, 2.5, -8.6, 0, 1.5, 0], [15, 17, 22, 0, 3, -20], [6.4, 4.6, -12.4, 0, 3.3, 0], [-5.4, 2.2, -5.6, 0, 1.15, 0], [-6.6, 2.7, -6.4, 0, 1.5, 0], [-2.4, 3.1, 9.5, 0, 2.2, -10], [3.6, 1.5, -6.4, 0, 1.6, 0]];
 const pos = new THREE.Vector3(), aim = new THREE.Vector3(), toPos = new THREE.Vector3(), toAim = new THREE.Vector3();
-let shiftX = 0, shiftY = 0, zoom = 42, first = true, W = 0, H = 0;
-function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.6 : 1.8)); renderer.setSize(W, H, false); camera.aspect = W / H; }
+let shiftX = 0, shiftY = 0, zoom = 42, first = true, W = 0, H = 0, view = 0;
+// On a phone the canvas also reaches under the browser's bars, which come and go while scrolling: that must not rebuild the picture.
+// The view is composed for the part above the bars (tall by view), the rest is more road below it.
+let sharp = Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 1.8), scrolled = -1e4, slow = 0, counted = 0;
+addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true });
+const touch = matchMedia('(pointer: coarse)').matches;
+function size(force) {
+  const w = innerWidth;
+  if (force !== true) {
+    if (touch && w === W && innerHeight <= H) return;
+    el.style.height = ''; const h = touch ? Math.max(el.clientHeight, innerHeight) + 90 : el.clientHeight; if (w === W && h === H) return;
+    if (touch) el.style.height = h + 'px'; H = h; view = touch ? innerHeight : h;
+  }
+  W = w; renderer.setPixelRatio(sharp); renderer.setSize(W, H, false); camera.aspect = W / view;
+}
 size(); addEventListener('resize', size);
+// A device that cannot keep up gets a slightly softer picture, never in the middle of a scroll
+function pace(ms) {
+  if (ms > 200) return; slow += ms; counted++;
+  if (counted < 45 || performance.now() - scrolled < 400) return;
+  if (slow / counted > 21 && sharp > 1) { sharp = Math.max(1, sharp - .25); size(true); }
+  slow = counted = 0;
+}
 function stage(dt) {
-  const mid = scrollY + H / 2; let i = 0;
+  const mid = scrollY + view / 2; let i = 0;
   while (i < sections.length - 1 && sections[i + 1].offsetTop <= mid) i++;
   const into = (mid - sections[i].offsetTop) / sections[i].offsetHeight; let a = i, b = i, t = 0;
   if (into > .75 && i < sections.length - 1) { b = i + 1; t = (into - .75) * 2; } else if (into < .25 && i > 0) { a = i - 1; t = .5 + into * 2; }
@@ -368,7 +388,7 @@ function stage(dt) {
   const k = first ? 1 : 1 - Math.exp(-dt * 5); first = false;
   pos.lerp(toPos, k); aim.lerp(toAim, k); shiftX = lerp(shiftX, sx, k); shiftY = lerp(shiftY, sy, k); zoom = lerp(zoom, fov + (calm ? 0 : boost * 12), k);
   camera.position.copy(pos); if (!calm) camera.position.x += Math.sin(game.hit * 70) * game.hit * .5;
-  camera.lookAt(aim); camera.fov = zoom; camera.setViewOffset(W, H, shiftX * W, shiftY * H, W, H);
+  camera.lookAt(aim); camera.fov = zoom; camera.setViewOffset(W, view, shiftX * W, shiftY * view, W, H);
 }
 
 const weather = window.SEASON?.start({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub, road: roadMat, planets, calm, LEN, solid, basic });
@@ -377,6 +397,7 @@ const weather = window.SEASON?.start({ THREE, scene, camera, renderer, blocks, t
 let travel = 30, last = 0, clock = 0;
 const ease = (dt, k) => 1 - Math.exp(-dt * k), alive = v => calm ? 0 : v;
 function frame(now) {
+  if (last) pace(now - last);
   const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
   boost = Math.max(0, boost - dt * .55);
   const speed = game.on ? 34 + (TIME - game.t) * .55 : alive(13 + boost * 46), step = speed * dt;
@@ -438,5 +459,6 @@ function frame(now) {
 }
 let arcade = false; // the city stands still while a game is open
 const run = () => renderer.setAnimationLoop(document.hidden || arcade ? null : frame);
+await renderer.compileAsync(scene, camera).catch(() => {}); // everything is ready before the first scroll, also what is not in sight yet
 run(); document.addEventListener('visibilitychange', run); addEventListener('arcade', e => { arcade = e.detail; run(); });
 })();
