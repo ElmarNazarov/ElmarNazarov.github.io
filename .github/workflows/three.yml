@@ -1,0 +1,45 @@
+name: Update three.js
+# Every Monday: takes a newer three.js, opens the site with it in Chrome, and publishes it only if the city works in every season.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: three
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look for a newer version
+        id: three
+        run: node tools/three.mjs
+      - name: Check the site in Chrome
+        run: node tools/check.mjs shots
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Publish
+        if: steps.three.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.three.outputs.version }}
+        run: |
+          rm -rf shots
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "three.js $VERSION"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

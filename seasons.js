@@ -200,7 +200,8 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
     const sheet = document.createElement('canvas'), pen = sheet.getContext('2d'); sheet.width = 1024; sheet.height = 160; const map = new THREE.CanvasTexture(sheet); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
     const paint = () => { pen.fillStyle = MASKS ? '#5a259e' : '#d8344a'; pen.fillRect(0, 0, 1024, 160); pen.strokeStyle = '#ffd75e'; pen.lineWidth = 8; pen.strokeRect(12, 12, 1000, 136); pen.fillStyle = '#fff'; pen.font = '700 88px ' + getComputedStyle(document.body).fontFamily; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(title(), 512, 86, 900); map.needsUpdate = true; };
     paint(); document.fonts.ready.then(paint); addEventListener('langchange', () => setTimeout(paint));
-    for (const b of blocks) { b.add(new THREE.Mesh(flags, cloth)); const m = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.5), new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })); m.position.set(0, 8.3, -LEN * .3); b.add(m); }
+    const banner = new THREE.PlaneGeometry(9.6, 1.5), print = new THREE.MeshBasicMaterial({ map });
+    for (const b of blocks) { b.add(new THREE.Mesh(flags, cloth)); for (const back of [0, 1]) { const m = new THREE.Mesh(banner, print); m.position.set(0, 8.3, -LEN * .3 - back * .02); m.rotation.y = back * Math.PI; b.add(m); } } // to be read from both sides
   }
 
   // ----- the Carnival: dancers in masks along the road, great masks in the air, coloured beams over the city
