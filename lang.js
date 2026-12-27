@@ -107,7 +107,7 @@ const SAYS = {
     best: (score, best) => score > best ? 'That is your new best drive.' : `Your best drive: ${best}.`,
     cries: ['Roar!', 'Hold on tight!', 'Faster!', 'Lion coming through!'], wish: 'Make a wish',
     week: (d, n, days) => `Week of ${day(d, 'en-GB')}: ${n} ${en(n, 'contribution', 'contributions')} on ${days} ${en(days, 'day', 'days')}`,
-    names: {}, play: 'Play', again: 'Play again', perfect: 'Perfect', cityDay: 'City Day', level: 'Level', passed: 'Level complete', undo: 'Undo', restart: 'Restart', hint: 'Hint', deadEnd: 'No way on from here, undo a move', stuck: 'All places are taken and the ants are stuck. Try another order.', newRecord: 'That is your new best score.', record: n => `Best score: ${n}`, points: n => `${n} ${en(n, 'point', 'points')}`,
+    names: {}, play: 'Play', again: 'Play again', perfect: 'Perfect', cityDay: 'City Day', carnival: 'Carnival', level: 'Level', passed: 'Level complete', undo: 'Undo', restart: 'Restart', hint: 'Hint', deadEnd: 'No way on from here, undo a move', stuck: 'All places are taken and the ants are stuck. Try another order.', newRecord: 'That is your new best score.', record: n => `Best score: ${n}`, points: n => `${n} ${en(n, 'point', 'points')}`,
     games: {
       tower: { name: 'Skyscraper', how: 'Tap or press space to drop the floor. Three perfect floors in a row make the tower wider again.' },
       bugs: { name: 'Bug hunt', how: 'You have 30 seconds. A red bug gives 1 point, a golden one 3, and hitting the lion costs 3. On a keyboard: arrows and space.' },
@@ -128,7 +128,7 @@ const SAYS = {
       all: n => ru(n, 'контрибуция', 'контрибуции', 'контрибуций') + ' за все годы', streak: n => ru(n, 'день', 'дня', 'дней') + ' подряд',
       year: n => ru(n, 'контрибуция', 'контрибуции', 'контрибуций') + ' за последний год', repos: n => ru(n, 'репозиторий', 'репозитория', 'репозиториев') + ' с моим кодом',
     },
-    play: 'Играть', again: 'Ещё раз', perfect: 'Идеально', cityDay: 'День города', level: 'Уровень', passed: 'Уровень пройден', undo: 'Отменить', restart: 'Заново', hint: 'Подсказка', deadEnd: 'Дальше хода не видно, отмените ход', stuck: 'Все места заняты, муравьи застряли. Попробуйте другой порядок.', newRecord: 'Это ваш новый рекорд.', record: n => `Рекорд: ${n}`, points: n => `${n} ${ru(n, 'очко', 'очка', 'очков')}`,
+    play: 'Играть', again: 'Ещё раз', perfect: 'Идеально', cityDay: 'День города', carnival: 'Карнавал', level: 'Уровень', passed: 'Уровень пройден', undo: 'Отменить', restart: 'Заново', hint: 'Подсказка', deadEnd: 'Дальше хода не видно, отмените ход', stuck: 'Все места заняты, муравьи застряли. Попробуйте другой порядок.', newRecord: 'Это ваш новый рекорд.', record: n => `Рекорд: ${n}`, points: n => `${n} ${ru(n, 'очко', 'очка', 'очков')}`,
     games: {
       tower: { name: 'Небоскрёб', how: 'Нажмите на экран или пробел, чтобы поставить этаж. Три идеальных этажа подряд снова расширяют башню.' },
       bugs: { name: 'Охота на баги', how: 'У вас 30 секунд. Красный жук даёт 1 очко, золотой 3, а удар по льву отнимает 3. С клавиатуры: стрелки и пробел.' },
@@ -146,7 +146,7 @@ const SAYS = {
     best: (score, best) => score > best ? 'Bu sizin yeni rekordunuzdur.' : `Rekordunuz: ${best}.`,
     cries: ['Rrrr!', 'Möhkəm tutun!', 'Daha sürətli!', 'Şirə yol verin!'], wish: 'Arzu tutun',
     week: (d, n, days) => `${azDay(d)} tarixindən başlayan həftə: ${days} gündə ${n} töhfə`,
-    play: 'Oyna', again: 'Yenidən oyna', perfect: 'Əla', cityDay: 'Şəhər günü', level: 'Səviyyə', passed: 'Səviyyə keçildi', undo: 'Geri al', restart: 'Yenidən', hint: 'İpucu', deadEnd: 'Buradan yol görünmür, geri alın', stuck: 'Bütün yerlər doludur, qarışqalar ilişib qaldı. Başqa ardıcıllıq yoxlayın.', newRecord: 'Bu sizin yeni rekordunuzdur.', record: n => `Rekord: ${n}`, points: n => `${n} xal`,
+    play: 'Oyna', again: 'Yenidən oyna', perfect: 'Əla', cityDay: 'Şəhər günü', carnival: 'Karnaval', level: 'Səviyyə', passed: 'Səviyyə keçildi', undo: 'Geri al', restart: 'Yenidən', hint: 'İpucu', deadEnd: 'Buradan yol görünmür, geri alın', stuck: 'Bütün yerlər doludur, qarışqalar ilişib qaldı. Başqa ardıcıllıq yoxlayın.', newRecord: 'Bu sizin yeni rekordunuzdur.', record: n => `Rekord: ${n}`, points: n => `${n} xal`,
     games: {
       tower: { name: 'Göydələn', how: 'Mərtəbəni qoymaq üçün ekrana və ya boşluq düyməsinə toxunun. Ardıcıl üç dəqiq mərtəbə qülləni yenidən genişləndirir.' },
       bugs: { name: 'Böcək ovu', how: '30 saniyəniz var. Qırmızı böcək 1 xal, qızılı böcək 3 xal verir, şirə dəymək isə 3 xal aparır. Klaviaturada: oxlar və boşluq.' },
@@ -163,7 +163,7 @@ const SAYS = {
     best: (score, best) => score > best ? 'C’est votre nouveau record.' : `Votre record : ${best}.`,
     cries: ['Roar !', 'Accrochez-vous !', 'Plus vite !', 'Place au lion !'], wish: 'Faites un vœu',
     week: (d, n, days) => `Semaine du ${day(d, 'fr-FR')} : ${n} ${fr(n, 'contribution', 'contributions')} en ${days} ${fr(days, 'jour', 'jours')}`,
-    play: 'Jouer', again: 'Rejouer', perfect: 'Parfait', cityDay: 'Fête de la ville', level: 'Niveau', passed: 'Niveau réussi', undo: 'Annuler', restart: 'Recommencer', hint: 'Indice', deadEnd: 'Aucune issue d’ici, annulez un coup', stuck: 'Toutes les places sont prises, les fourmis sont bloquées. Essayez un autre ordre.', newRecord: 'C’est votre nouveau record.', record: n => `Record : ${n}`, points: n => `${n} ${fr(n, 'point', 'points')}`,
+    play: 'Jouer', again: 'Rejouer', perfect: 'Parfait', cityDay: 'Fête de la ville', carnival: 'Carnaval', level: 'Niveau', passed: 'Niveau réussi', undo: 'Annuler', restart: 'Recommencer', hint: 'Indice', deadEnd: 'Aucune issue d’ici, annulez un coup', stuck: 'Toutes les places sont prises, les fourmis sont bloquées. Essayez un autre ordre.', newRecord: 'C’est votre nouveau record.', record: n => `Record : ${n}`, points: n => `${n} ${fr(n, 'point', 'points')}`,
     games: {
       tower: { name: 'Gratte-ciel', how: 'Touchez l’écran ou appuyez sur espace pour poser l’étage. Trois étages parfaits d’affilée élargissent de nouveau la tour.' },
       bugs: { name: 'Chasse aux bugs', how: 'Vous avez 30 secondes. Un bug rouge rapporte 1 point, un doré 3, et toucher le lion en coûte 3. Au clavier : flèches et espace.' },

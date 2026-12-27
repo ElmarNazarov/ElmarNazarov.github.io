@@ -2,19 +2,22 @@
 // The pointer is a light wind: it carries what falls, clears the snow from roofs and panels and shakes the trees.
 // One season turns into the next over one to three weeks: every day a little more of the new one.
 // 28 July is City Day: flags over the road, confetti, balloons and fireworks in the evening light.
-// ?season=winter, newyear, spring, summer, autumn or city shows any of them on any day, ?day=03-04 shows the city on that date.
+// 4 February is the Carnival: masks, streamers and confetti over the snow.
+// ?season=winter, newyear, spring, summer, autumn, city or carnival shows any of them on any day, ?day=03-04 shows the city on that date.
 (() => {
 const NAMES = ['newyear', 'winter', 'spring', 'summer', 'autumn'];
 const date = (month, day) => Math.round((Date.UTC(2001, month - 1, day) - Date.UTC(2001, 0, 1)) / 864e5);
 // when the first turns into the second: the middle of the change and how many days it takes to each side
 const TURNS = [['newyear', 'winter', date(1, 15), 4], ['winter', 'spring', date(3, 1), 10], ['spring', 'summer', date(6, 1), 10], ['summer', 'autumn', date(9, 1), 10], ['autumn', 'winter', date(12, 1), 8], ['winter', 'newyear', date(12, 15), 4]];
-let CITY = 0;
+let show = ''; // the holiday of the day, if there is one
 function today() { // how much of each season there is now, from 0 to 1
   const ask = new URLSearchParams(location.search), asked = ask.get('season'), on = ask.get('day')?.match(/^(\d\d?)-(\d\d?)$/);
-  if (asked === 'city') { CITY = 1; return { summer: 1 }; }
+  if (asked === 'city') { show = asked; return { summer: 1 }; }
+  if (asked === 'carnival') { show = asked; return { winter: 1 }; }
   if (NAMES.includes(asked)) return { [asked]: 1 };
   const p = on ? { month: +on[1], day: +on[2], hour: 12 } : Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Moscow', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(v => [v.type, +v.value]));
-  if (p.month === 7 && p.day === 28) CITY = 1;
+  if (p.month === 7 && p.day === 28) show = 'city';
+  if (p.month === 2 && p.day === 4) show = 'carnival';
   const d = date(p.month, p.day) + p.hour / 24; let now = 'newyear';
   for (const [from, to, middle, side] of TURNS) {
     if (d >= middle + side) { now = to; continue; }
@@ -23,19 +26,20 @@ function today() { // how much of each season there is now, from 0 to 1
   }
   return { [now]: 1 };
 }
-const MIX = today(), part = n => MIX[n] || 0, SNOW = part('winter') + part('newyear'), PETAL = part('spring'), HEAT = part('summer'), LEAF = part('autumn'), FEAST = part('newyear'), PARTY = Math.max(FEAST, CITY);
-const name = CITY ? 'city' : Object.keys(MIX).sort((a, b) => MIX[b] - MIX[a])[0], winter = name === 'winter' || name === 'newyear'; // the main one
+const MIX = today(), part = n => MIX[n] || 0, SNOW = part('winter') + part('newyear'), PETAL = part('spring'), HEAT = part('summer'), LEAF = part('autumn'), FEAST = part('newyear'), CITY = +(show === 'city'), MASKS = +(show === 'carnival'), SHOW = CITY + MASKS, PARTY = Math.max(FEAST, SHOW);
+const name = show || Object.keys(MIX).sort((a, b) => MIX[b] - MIX[a])[0], winter = name === 'winter' || name === 'newyear'; // the main one
 // sky: from the top, place then red, green, blue; the light of the sky, of the ground and of the moon; the ground and the road
 const LOOK = {
   winter: { sky: [[0, 3, 17, 28], [.4, 9, 50, 64], [.62, 58, 122, 128], [1, 30, 84, 88]], fog: 0x245a5e, light: [0xd8f4ff, 0x2b5a5c, 1.6], moon: [0xeaf8ff, 2.1], ground: 0x86b5b3, road: 0x15302f },
   spring: { sky: [[0, 6, 24, 30], [.4, 18, 66, 62], [.62, 126, 118, 118], [1, 60, 92, 78]], fog: 0x2f5c4e, light: [0xffeef4, 0x1a5a3c, 1.8], moon: [0xfff0e6, 2.4], ground: 0x1c5c36, road: 0x0a2620 },
   summer: { sky: [[0, 24, 66, 82], [.18, 78, 104, 96], [.36, 214, 128, 74], [.5, 255, 190, 98], [.62, 255, 206, 124], [1, 150, 112, 62]], fog: 0xb0824a, light: [0xffe9c0, 0x5a6a30, 2.1], moon: [0xffc070, 4], ground: 0x5c7a2c, road: 0x2a3228 },
   city: { sky: [[0, 12, 12, 44], [.36, 52, 30, 92], [.52, 150, 66, 118], [.62, 236, 128, 112], [1, 96, 58, 88]], fog: 0x5a3768, light: [0xece0ff, 0x3c4a34, 2], moon: [0xffd2a8, 2.8], ground: 0x2f6136, road: 0x18222c },
+  carnival: { sky: [[0, 10, 6, 34], [.4, 44, 20, 84], [.54, 116, 46, 130], [.62, 204, 108, 146], [1, 72, 60, 112]], fog: 0x4c3a7e, light: [0xe8deff, 0x3a3560, 1.7], moon: [0xffe2f4, 2.2], ground: 0x9c96c8, road: 0x1a1a34 },
   autumn: { sky: [[0, 9, 20, 24], [.4, 24, 48, 48], [.62, 96, 84, 62], [1, 54, 62, 48]], fog: 0x2f4640, light: [0xe6ecdc, 0x3a3a22, 1.5], moon: [0xffe2bc, 1.9], ground: 0x33401f, road: 0x0b1c1b },
 };
 document.documentElement.dataset.season = name;
 // the look of the day: the looks of its seasons, mixed
-const looks = Object.entries(MIX).map(([n, k]) => [LOOK[CITY ? 'city' : n === 'newyear' ? 'winter' : n], k]), sum = f => looks.reduce((s, [l, k]) => s + f(l) * k, 0);
+const looks = Object.entries(MIX).map(([n, k]) => [LOOK[show ? show : n === 'newyear' ? 'winter' : n], k]), sum = f => looks.reduce((s, [l, k]) => s + f(l) * k, 0);
 const tone = f => [16, 8, 0].reduce((c, b) => c | Math.round(sum(l => f(l) >> b & 255)) << b, 0);
 const skyAt = (l, t, c) => { const n = Math.max(1, l.sky.findIndex(s => s[0] >= t)), a = l.sky[n - 1], b = l.sky[n]; return a[c] + (b[c] - a[c]) * (t - a[0]) / (b[0] - a[0]); };
 const look = {
@@ -43,9 +47,10 @@ const look = {
   light: [tone(l => l.light[0]), tone(l => l.light[1]), sum(l => l.light[2])], moon: [tone(l => l.moon[0]), sum(l => l.moon[1])],
 };
 const SEASON = window.SEASON = { name, mix: MIX, look };
-const LEAVES = ['#e8842c', '#d4502a', '#f0b53c', '#a8622a'], PETALS = ['#ffc4dc', '#ffe0ec', '#ff9fc4'], FESTIVE = [0xff4d4d, 0xffc247, 0x4dffb0, 0x59b8ff], CONFETTI = ['#ff4d4d', '#ffc247', '#4dffb0', '#59b8ff', '#ff8fd0', '#ffffff'];
-if (CITY) { // a line over the name
-  const p = document.createElement('p'), say = () => { p.textContent = LANG.says.cityDay; }; p.className = 'cityday'; say(); addEventListener('langchange', say); document.querySelector('#top .copy').prepend(p);
+const LEAVES = ['#e8842c', '#d4502a', '#f0b53c', '#a8622a'], PETALS = ['#ffc4dc', '#ffe0ec', '#ff9fc4'], FESTIVE = MASKS ? [0xb45cff, 0xffc247, 0x35e08a, 0xff4fa3] : [0xff4d4d, 0xffc247, 0x4dffb0, 0x59b8ff], CONFETTI = MASKS ? ['#b45cff', '#ffc247', '#35e08a', '#ff4fa3', '#5fd0ff', '#ffe9a8'] : ['#ff4d4d', '#ffc247', '#4dffb0', '#59b8ff', '#ff8fd0', '#ffffff'];
+const title = () => LANG.says[CITY ? 'cityDay' : 'carnival'];
+if (SHOW) { // a line over the name
+  const p = document.createElement('p'), say = () => { p.textContent = title(); }; p.className = 'cityday'; say(); addEventListener('langchange', say); document.querySelector('#top .copy').prepend(p);
 }
 
 SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub, road, planets, calm, LEN, solid, basic }) => {
@@ -135,7 +140,11 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
     if (SNOW) { air.push(soft(flock(some(700, 1700, SNOW), { fall: 1.5, sway: .7, drift: .22 }), { color: 0xffffff, size: .105 })); dust.snow = flock(some(500, 1100, 1), { fall: 2.6, sway: .3, drift: 1, brief: true }); air.push(soft(dust.snow, { color: 0xf4fffd, size: .17 })); }
     if (PETAL) { air.push(flutter(flock(some(130, 300, PETAL), { fall: .75, sway: 1.1, drift: .2 }), leaf, PETALS, .11)); dust.spring = flock(some(80, 160, 1), { fall: .9, sway: 1, drift: 1, brief: true }); air.push(flutter(dust.spring, leaf, PETALS, .11)); }
     if (HEAT) { const f = flock(some(90, 220, HEAT), { fall: 0, sway: .8, drift: .1 }); air.push(soft(f, { color: 0xffe08a, size: .13, pulse: .9, add: true })); }
-    if (CITY) { const bit = new THREE.PlaneGeometry(1.3, 2); air.push(flutter(flock(some(170, 420, 1), { fall: 1.1, sway: 1, drift: .2 }), bit, CONFETTI, .075)); dust.summer = flock(some(80, 200, 1), { fall: 1.4, sway: 1, drift: 1, brief: true }); air.push(flutter(dust.summer, bit, CONFETTI, .085), balloons(flock(some(16, 34, 1), { fall: -.75, sway: .35, drift: .8, still: .8 }))); }
+    if (MASKS) {
+      const ring = [], face = []; for (let i = 0; i <= 26; i++) { const a = i * .62, r = .34 + i * .006; for (const w of [0, .2]) ring.push(Math.cos(a) * r, i * .11 - 1.4 + w, Math.sin(a) * r); if (i) { const k = i * 2; face.push(k - 2, k - 1, k, k, k - 1, k + 1); } }
+      const curl = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ring, 3)); curl.setIndex(face); curl.computeVertexNormals(); air.push(flutter(flock(some(22, 48, 1), { fall: .9, sway: .8, drift: .3 }), curl, CONFETTI, .42)); // paper streamers
+    }
+    if (SHOW) { const bit = new THREE.PlaneGeometry(1.3, 2); air.push(flutter(flock(some(170, 420, 1), { fall: 1.1, sway: 1, drift: .2 }), bit, CONFETTI, .075)); dust.summer = flock(some(80, 200, 1), { fall: 1.4, sway: 1, drift: 1, brief: true }); air.push(flutter(dust.summer, bit, CONFETTI, .085)); if (CITY) air.push(balloons(flock(some(16, 34, 1), { fall: -.75, sway: .35, drift: .8, still: .8 }))); }
     if (LEAF) { dust.autumn = flock(some(80, 160, 1), { fall: 1.6, sway: 1.3, drift: 1, brief: true }); air.push(flutter(flock(some(100, 230, LEAF), { fall: 1.3, sway: 1.5, drift: .25 }), leaf, LEAVES, .19), flutter(dust.autumn, leaf, LEAVES, .17), streaks(flock(some(320, 800, LEAF), { fall: 24, sway: .1, drift: .3, reach: .26 }))); }
   }
 
@@ -163,7 +172,7 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
   if (PARTY) {
     const bulb = (x, y, z, c, r = .06) => [new THREE.OctahedronGeometry(r).translate(x, y, z), c], sets = [[], []];
     for (let i = 0; i < 34; i++) { const q = i / 34, a = i * (CITY ? 2.4 : 1.15), r = CITY ? 1.06 * Math.sin(.35 + q * 2.3) : lerp(.93, .12, q); sets[i % 2].push(bulb(Math.cos(a) * r, CITY ? 1.75 + q * 1.5 : .62 + q * 2.1, Math.sin(a) * r, FESTIVE[i % 4])); }
-    if (!CITY) for (const s of sets) s.push(bulb(0, 3.02, 0, 0xffd75e, .2));
+    if (!SHOW) for (const s of sets) s.push(bulb(0, 3.02, 0, 0xffd75e, .2));
     for (const s of sets) { const m = new THREE.InstancedMesh(join(s), basic(0xffffff, { vertexColors: true }), T); m.frustumCulled = false; scene.add(m); lights.push(m); }
   }
   // lights along the rails
@@ -172,20 +181,60 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
     for (let i = 0; i < 200; i++) { const n = (i >> 1) * 2 + k; m.setMatrixAt(i, M.makeTranslation(i % 2 ? 5.5 : -5.5, .74 + (n % 4 === 2 ? -.02 : .04), n * 1.5 - 170)); m.setColorAt(i, COL.set(FESTIVE[n % 4])); } scene.add(m); return m;
   }) : [];
 
-  // ----- City Day: strings of flags over the road and a banner
-  if (CITY) {
+  // the outline of a carnival mask, with holes for the eyes
+  const mask = () => {
+    const s = new THREE.Shape().moveTo(0, -.08).bezierCurveTo(.1, -.26, .42, -.26, .5, -.04).quadraticCurveTo(.56, .16, .7, .32).quadraticCurveTo(.42, .3, .26, .22).quadraticCurveTo(.1, .16, 0, .24).quadraticCurveTo(-.1, .16, -.26, .22).quadraticCurveTo(-.42, .3, -.7, .32).quadraticCurveTo(-.56, .16, -.5, -.04).bezierCurveTo(-.42, -.26, -.1, -.26, 0, -.08);
+    for (const k of [-1, 1]) s.holes.push(new THREE.Path().absellipse(k * .25, .01, .15, .085, 0, Math.PI * 2, false, k * .25)); return s;
+  };
+
+  // ----- City Day and the Carnival: strings of flags over the road and a banner, for the Carnival with masks between the flags
+  if (SHOW) {
     const parts = [], tri = (x, y, z, c) => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([x - .27, y, z, x, y - .72, z, x + .27, y, z], 3)); g.computeVertexNormals(); parts.push([g, c]); };
     for (let k = 0; k < 5; k++) {
       const z = -(k + .5) / 5 * LEN, high = 7.6, sag = x => high - 1.5 * (1 - (x / 5.9) ** 2);
       for (const s of [-1, 1]) parts.push([new THREE.CylinderGeometry(.06, .08, high + .2, 6).translate(s * 5.9, high / 2, z), 0xeafff4], [new THREE.SphereGeometry(.16, 8, 6).translate(s * 5.9, high + .2, z), 0xffc247]);
-      for (let i = 0; i < 17; i++) { const x = (i - 8) * .69; tri(x, sag(x), z, CONFETTI[(i + k) % 5]); }
+      for (let i = 0; i < 17; i++) { const x = (i - 8) * .69; if (MASKS && i % 4 === 2) parts.push([new THREE.ShapeGeometry(mask(), 8).scale(.95, .95, 1).translate(x, sag(x) - .4, z + .05), CONFETTI[(i / 4 + k | 0) % 4]]); else if (!MASKS || i % 4 === 0) tri(x, sag(x), z, CONFETTI[(i + k) % 5]); }
       for (let i = 0; i < 16; i++) { const a = (i - 8) * .7375, b = a + .7375, l = Math.hypot(b - a, sag(b) - sag(a)); parts.push([new THREE.BoxGeometry(l, .03, .03).rotateZ(Math.atan2(sag(b) - sag(a), b - a)).translate((a + b) / 2, (sag(a) + sag(b)) / 2, z), 0xeafff4]); }
     }
     const flags = join(parts), cloth = solid(0xffffff, { vertexColors: true, roughness: .8, metalness: 0, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: .08 });
     const sheet = document.createElement('canvas'), pen = sheet.getContext('2d'); sheet.width = 1024; sheet.height = 160; const map = new THREE.CanvasTexture(sheet); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    const paint = () => { pen.fillStyle = '#d8344a'; pen.fillRect(0, 0, 1024, 160); pen.strokeStyle = '#ffd75e'; pen.lineWidth = 8; pen.strokeRect(12, 12, 1000, 136); pen.fillStyle = '#fff'; pen.font = '700 88px ' + getComputedStyle(document.body).fontFamily; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(LANG.says.cityDay, 512, 86, 900); map.needsUpdate = true; };
+    const paint = () => { pen.fillStyle = MASKS ? '#5a259e' : '#d8344a'; pen.fillRect(0, 0, 1024, 160); pen.strokeStyle = '#ffd75e'; pen.lineWidth = 8; pen.strokeRect(12, 12, 1000, 136); pen.fillStyle = '#fff'; pen.font = '700 88px ' + getComputedStyle(document.body).fontFamily; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(title(), 512, 86, 900); map.needsUpdate = true; };
     paint(); document.fonts.ready.then(paint); addEventListener('langchange', () => setTimeout(paint));
     for (const b of blocks) { b.add(new THREE.Mesh(flags, cloth)); const m = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.5), new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })); m.position.set(0, 8.3, -LEN * .3); b.add(m); }
+  }
+
+  // ----- the Carnival: dancers in masks along the road, great masks in the air, coloured beams over the city
+  if (MASKS) {
+    const at = (g, x, y, z) => g.translate(x, y, z), GOLD = 0xffc247;
+    const DANCERS = [[0x7a2fd0, 0x35e08a, 0xffc247], [0xe0337f, 0xffc247, 0xb45cff], [0x1f9f6a, 0xff4fa3, 0xfff1d2], [0x2f6fe0, 0xffc247, 0xff4fa3]].map(([robe, trim, face], k) => join([
+      [at(new THREE.ConeGeometry(.46, 1.25, 12), 0, .62, 0), robe], [at(new THREE.TorusGeometry(.4, .06, 6, 14).rotateX(Math.PI / 2), 0, .12, 0), trim], [at(new THREE.TorusGeometry(.2, .08, 6, 12).rotateX(Math.PI / 2), 0, 1.12, 0), trim],
+      [at(new THREE.SphereGeometry(.27, 12, 10), 0, 1.4, 0), 0xf2c79a], [at(new THREE.ShapeGeometry(mask(), 6).scale(.46, .5, 1), 0, 1.43, .275), face], [at(new THREE.SphereGeometry(.24, 10, 8).scale(1, .5, .2), 0, 1.43, .235), 0x140a24],
+      ...[-1, 1].flatMap(s => [[new THREE.CapsuleGeometry(.07, .5, 3, 8).rotateZ(-s * .7).translate(s * .42, 1.2, 0), robe], [at(new THREE.SphereGeometry(.09, 8, 6), s * .62, 1.44, 0), 0xfff1d2]]),
+      ...(k % 2 ? [[at(new THREE.CylinderGeometry(.2, .22, .3, 14), 0, 1.76, 0), robe], [at(new THREE.CylinderGeometry(.36, .36, .04, 16), 0, 1.61, 0), trim], [new THREE.SphereGeometry(.06, 6, 6).scale(1, 4, .6).rotateZ(-.5).translate(.28, 1.95, 0), GOLD]]
+        : [-1, 0, 1].flatMap(s => [[new THREE.ConeGeometry(.13, .5, 8).rotateZ(-s * .8).translate(s * .22, 1.76 - Math.abs(s) * .05, 0), [trim, robe, GOLD][s + 1]], [at(new THREE.SphereGeometry(.06, 8, 6), s * .4, 2 - Math.abs(s) * .1, 0), GOLD]])),
+    ]));
+    const N = small ? 44 : 90, crowd = DANCERS.map(g => { const m = new THREE.InstancedMesh(g, solid(0xffffff, { vertexColors: true, roughness: .7, metalness: 0, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: .05 }), N); m.frustumCulled = false; scene.add(m); return m; });
+    const people = Array.from({ length: N }, (_, i) => ({ x: (i % 2 ? 1 : -1) * R(6, 6.5), z: SPAN * .4 - (i + Math.random() * .7) / N * SPAN, k: Math.floor(Math.random() * 4), s: R(.8, 1.1), beat: R(0, 6), leap: 0 }));
+    air.push((dt, step) => {
+      const stir = Math.hypot(wind.vx, wind.vy) > .3;
+      people.forEach((p, i) => {
+        p.z += step; if (p.z > SPAN * .4) p.z -= SPAN; const t = calm ? 0 : clock * 5 + p.beat, away = Math.hypot(p.x - camera.position.x, p.z - camera.position.z), s = p.s * THREE.MathUtils.smoothstep(away, 3, 7) * THREE.MathUtils.smoothstep(p.z, -SPAN * .6, -SPAN * .6 + 40);
+        if (stir && p.leap <= 0 && away < 45) { const o = onScreen(p.x, 1.2, p.z); if (o && Math.hypot((o[0] - wind.x) * camera.aspect, o[1] - wind.y) < 1.2 / (o[2] * tan)) { p.leap = 1; dust.summer?.burst(p.x, 2, p.z, 14, .6, 3); } } // whom the pointer touches leaps and throws confetti
+        p.leap = Math.max(0, p.leap - dt * 1.4);
+        M.compose(V.set(p.x, Math.abs(Math.sin(t)) * .28 + Math.sin(p.leap * Math.PI) * 1.5, p.z), Q.setFromEuler(E.set(0, -Math.sign(p.x) * .7 + Math.sin(t * .5) * .5 + p.leap * Math.PI * 2, Math.sin(t) * .16)), S.setScalar(Math.max(.001, s))); crowd.forEach((m, k) => m.setMatrixAt(i, k === p.k ? M : NONE));
+      });
+      for (const m of crowd) m.instanceMatrix.needsUpdate = true;
+    });
+    if (!calm) {
+      const bent = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - p.getX(i) ** 2 * .5); g.computeVertexNormals(); return g; }, plume = (x, y, turn, c) => [new THREE.SphereGeometry(.07, 8, 6).scale(1, 4.4, .5).rotateZ(turn).translate(x, y, -.03), c];
+      const GREAT = [[0xb45cff, GOLD, 0x35e08a], [GOLD, 0xff4fa3, 0xb45cff], [0xfff1f6, 0xff4fa3, GOLD]].map(([c, a, b]) => join([[bent(new THREE.ExtrudeGeometry(mask(), { depth: .05, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 1, curveSegments: 10 })), c], [new THREE.OctahedronGeometry(.07).translate(0, .16, .09), a], plume(0, .52, 0, a), plume(.17, .48, -.35, b), plume(-.17, .48, .35, b), plume(.32, .42, -.7, a), plume(-.32, .42, .7, a)]));
+      const n = small ? 4 : 7; GREAT.forEach((g, k) => { // slowly drifting, pushed like the balloons
+        const f = flock(n, { fall: 0, sway: .5, drift: .55, still: .8 }), m = new THREE.InstancedMesh(g, solid(0xffffff, { vertexColors: true, roughness: .35, metalness: .15, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: .06 }), n); m.frustumCulled = false; scene.add(m);
+        air.push((dt, step) => { f.move(dt, step); for (let i = 0; i < n; i++) { const near = V.fromArray(f.p, i * 3).distanceTo(camera.position); V.y = 5 + V.y * .62; m.setMatrixAt(i, M.compose(V, Q.setFromEuler(E.set(Math.sin(clock * .9 + i) * .15, Math.sin(clock * .6 + i * 2 + k) * .55, Math.sin(clock * .8 + i * 3) * .18)), S.setScalar(Math.max(.001, 1.5 * clamp((near - 8) / 5, 0, 1) * clamp((44 - near) / 12, 0, 1))))); } m.instanceMatrix.needsUpdate = true; });
+      });
+      const ray = new THREE.CylinderGeometry(9, .5, 130, 20, 1, true).translate(0, 65, 0), beams = FESTIVE.map((c, i) => { const m = new THREE.Mesh(ray, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(c) } }, vertexShader: 'varying float h; void main() { h = position.y / 130.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 c; varying float h; void main() { gl_FragColor = vec4(c, .2 * pow(1. - h, 1.4)); }' })); m.frustumCulled = false; scene.add(m); return [m, (i - 1.5) * 34]; });
+      air.push(() => beams.forEach(([m, x], i) => { const to = V.copy(FWD).setY(0).normalize(); m.position.set(camera.position.x + to.x * 135 + RIGHT.x * x, 0, camera.position.z + to.z * 135 + RIGHT.z * x); m.rotation.set(0, 0, Math.sin(clock * .5 + i * 1.7) * .5); }));
+    }
   }
 
   // ----- flowers in the grass
@@ -329,6 +378,16 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
   }
   if (winter || name === 'autumn') { const c = name === 'autumn' ? 0xe8842c : name === 'newyear' ? 0xffffff : 0xe0342f; put(cub, new THREE.TorusGeometry(.33, .1, 8, 20).rotateX(Math.PI / 2), c, 0, .73, -.02, .1); put(cub, new THREE.CapsuleGeometry(.08, .3, 4, 8), c, .3, .66, .34, 1.1); }
   if (name === 'spring') for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; put(head, new THREE.IcosahedronGeometry(.085, 0), [0xff9fc4, 0xffffff, 0xffe27a][i % 3], Math.cos(a) * .38, .5, Math.sin(a) * .34); }
+  if (MASKS) {
+    // a golden mask over the visor, a feather, a jester's cap with bells and a bright collar
+    const gold = solid(0xffc247, { roughness: .35, metalness: .15, emissive: 0xffa51f, emissiveIntensity: .22 }), bend = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + p.getX(i) ** 2 * .55); g.computeVertexNormals(); return g; };
+    const front = new THREE.Mesh(bend(new THREE.ExtrudeGeometry(mask(), { depth: .03, bevelEnabled: true, bevelThickness: .012, bevelSize: .014, bevelSegments: 2, curveSegments: 14 })), gold); front.position.set(0, .13, -.64); head.add(front);
+    put(head, new THREE.OctahedronGeometry(.055), 0xff4fa3, 0, .3, -.64);
+    [[.5, .62, 0xb45cff, -.5], [.58, .5, 0x35e08a, -.8], [.42, .7, 0xff4fa3, -.25]].forEach(([x, y, c, lean]) => put(head, new THREE.SphereGeometry(.07, 10, 8).scale(1, 3.6, .5), c, x, y, -.42, 0, lean));
+    put(head, new THREE.TorusGeometry(.31, .06, 8, 22).rotateX(Math.PI / 2), 0xffc247, 0, .5, .02, -.1);
+    for (const [x, y, c, lean] of [[-.24, .74, 0xb45cff, .75], [.24, .74, 0x35e08a, -.75], [0, .84, 0xff4fa3, 0]]) { put(head, new THREE.ConeGeometry(.19, .62, 14), c, x, y, .04, 0, lean); put(head, new THREE.SphereGeometry(.075, 12, 8), 0xffe08a, x - Math.sin(lean) * .33, y + Math.cos(lean) * .33, .04); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; put(cub, new THREE.ConeGeometry(.1, .26, 6), FESTIVE[i % 3], Math.cos(a) * .36, .74, Math.sin(a) * .34).rotation.set(Math.sin(a) * 1.75, 0, -Math.cos(a) * 1.75); }
+  }
   if (CITY) { put(head, new THREE.ConeGeometry(.27, .72, 20), 0xff4d8d, 0, .86, .02, -.08); put(head, new THREE.TorusGeometry(.265, .05, 8, 20).rotateX(Math.PI / 2), 0xffd75e, 0, .52, .04, -.08); put(head, new THREE.IcosahedronGeometry(.11, 1), 0xffd75e, 0, 1.24, 0); for (let i = 0; i < 6; i++) { const y = .62 + i * .08, r = .27 * (1.22 - y) / .72 + .01, a = i * 2.1; put(head, new THREE.SphereGeometry(.04, 8, 6), 0x4dffb0, Math.cos(a) * r, y, .02 + Math.sin(a) * r); } }
   if (name === 'summer') { put(head, new THREE.CylinderGeometry(.62, .66, .05, 24), 0xf2d28a, 0, .52, .02, -.08); put(head, new THREE.CylinderGeometry(.27, .34, .3, 20), 0xf2d28a, 0, .68, .02, -.08); put(head, new THREE.CylinderGeometry(.345, .35, .08, 20), 0xe0532f, 0, .57, .02, -.08); }
 
@@ -343,7 +402,7 @@ SEASON.start = ({ THREE, scene, camera, renderer, blocks, tall, spots, far, cub,
   let nextShot = 2.5;
   const fire = wait => { const s = shots.find(q => q.t > 2.2); if (!s) return; s.t = -wait; s.o.material.color.set(any(FESTIVE)); s.size = R(20, 34); const to = V.copy(FWD).setY(0).normalize(); s.o.position.copy(camera.position).addScaledVector(to, 170).add(S.set(RIGHT.x * R(-85, 85), R(48, 88), RIGHT.z * R(-85, 85))); };
   function sparkle(dt) {
-    if (shots.length && (nextShot -= dt) < 0) { nextShot = (CITY ? R(1.6, 4) : R(3.5, 8)) / PARTY; fire(0); if (Math.random() < .4) fire(.35); }
+    if (shots.length && (nextShot -= dt) < 0) { nextShot = (SHOW ? R(1.6, 4) : R(3.5, 8)) / PARTY; fire(0); if (Math.random() < .4) fire(.35); }
     for (const s of shots) {
       s.t += dt; s.o.visible = s.t > 0 && s.t < 2.2; if (!s.o.visible) continue;
       const q = s.t / 2.2, r = s.size * (1 - (1 - q) ** 3), a = s.g.attributes.position; s.dir.forEach((d, i) => a.setXYZ(i, d.x * r, d.y * r - q * q * 13, d.z * r)); a.needsUpdate = true; s.o.material.opacity = (1 - q) ** 1.3;
@@ -388,12 +447,12 @@ function gatherOnPage(stirred, calm) {
   // Two ways to sweep the panels: the first one clears the snow at a touch, the new one takes it off in layers, most of it under the pointer.
   // ?blocks=old shows the first one; to bring it back for everybody, set OLD to true.
   const OLD = new URLSearchParams(location.search).get('blocks') === 'old';
-  const ROOM = 34, STEP = 5, R = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)], dpr = Math.min(2, devicePixelRatio), BITS = PETAL + LEAF + CITY;
+  const ROOM = 34, STEP = 5, R = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)], dpr = Math.min(2, devicePixelRatio), BITS = PETAL + LEAF + SHOW;
   if (HEAT === 1 && !CITY) return null;
   const canvas = host => { const c = document.createElement('canvas'); c.className = 'weather'; c.setAttribute('aria-hidden', 'true'); host.append(c); return c; };
   const sky = canvas(document.body), sg = sky.getContext('2d'); sky.classList.add('loose'); // what the pointer has swept off
   const fit = () => { const w = Math.round(innerWidth * dpr), h = Math.round(sky.clientHeight * dpr); if (h && (sky.width !== w || sky.height !== h)) { sky.width = w; sky.height = h; } }; fit(); addEventListener('resize', fit);
-  const loose = [], shape = (g, x, y, size, turn, color) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.fillStyle = color; if (CITY) { g.fillRect(-.6, -.9, 1.2, 1.8); g.restore(); return; } g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(.95, -.1, 0, 1); g.quadraticCurveTo(-.95, -.1, 0, -1); g.fill(); g.restore(); };
+  const loose = [], shape = (g, x, y, size, turn, color) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.fillStyle = color; if (SHOW) { g.fillRect(-.6, -.9, 1.2, 1.8); g.restore(); return; } g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(.95, -.1, 0, 1); g.quadraticCurveTo(-.95, -.1, 0, -1); g.fill(); g.restore(); };
   const edges = [];
   function edge(el, host, round, max) {
     const c = canvas(host), e = { el, c, g: c.getContext('2d'), round, max, h: new Float32Array(1), bits: [], drops: [], w: 0, seen: false, dirty: true };
@@ -407,7 +466,7 @@ function gatherOnPage(stirred, calm) {
     edges.push(e);
   }
   const curve = (e, x) => { const d = Math.max(0, e.round - Math.min(x, e.w - x)); return e.round - Math.sqrt(Math.max(0, e.round * e.round - d * d)); }; // the rounded corner
-  const bit = (e, down = 0) => { const fall = Math.random() * BITS < LEAF; return { x: R(e.round * .5, e.w - e.round * .5), y: down ? 0 : -ROOM, size: fall ? R(6, 9) : R(4, 6), turn: R(-1.9, -1.2), color: any(CITY ? CONFETTI : fall ? LEAVES : PETALS) }; };
+  const bit = (e, down = 0) => { const fall = Math.random() * BITS < LEAF; return { x: R(e.round * .5, e.w - e.round * .5), y: down ? 0 : -ROOM, size: fall ? R(6, 9) : R(4, 6), turn: R(-1.9, -1.2), color: any(SHOW ? CONFETTI : fall ? LEAVES : PETALS) }; };
   for (const el of document.querySelectorAll('section:not(#top) .copy')) edge(el, el, 20, 17 * SNOW);
   for (const el of document.querySelectorAll('#top .row > :not(canvas)')) edge(el, el.parentElement, 26, 10 * SNOW);
 
@@ -445,7 +504,7 @@ function gatherOnPage(stirred, calm) {
         for (let x = from; x <= w - from; x += STEP) g.lineTo(x, top(x)); g.lineTo(w - from, curve(e, w - from)); for (let x = w - from; x >= from; x -= STEP) g.lineTo(x, curve(e, x) + 1.5 * SNOW * Math.min(1, h[Math.min(h.length - 1, Math.round(x / STEP))] * 4)); g.fill();
       }
       if (BITS) {
-        for (const q of e.bits) shape(g, q.x + Math.sin(q.y * .12) * 7, curve(e, q.x) + q.y - 2, q.size, q.turn + q.y * .05, q.color);
+        for (const q of e.bits) shape(g, q.x + Math.sin(q.y * .12) * 7, curve(e, q.x) + q.y - 2 - (SNOW ? h[Math.min(h.length - 1, Math.round(q.x / STEP))] * e.max * .85 : 0), q.size, q.turn + q.y * .05, q.color);
         g.fillStyle = 'rgba(200,240,232,.75)'; e.drops = e.drops.filter(q => (q.t += dt) < .4); for (const q of e.drops) { q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.fillRect(q.x, q.y, 1.6, 1.6); }
       }
     }
