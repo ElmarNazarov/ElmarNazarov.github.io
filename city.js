@@ -17,7 +17,7 @@ numbers(); addEventListener('langchange', numbers);
 // Without WebGL or the library the page stays a normal page over a still picture
 let THREE, renderer;
 try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+  THREE = await import('/three/three.module.min.js');
   renderer = new THREE.WebGLRenderer({ canvas: $('#city'), antialias: true, powerPreference: 'high-performance' });
 } catch (e) { console.warn('3D is off:', e); document.body.classList.add('flat'); return; }
 
