@@ -185,6 +185,9 @@ function lion() {
   const visor = mesh(new THREE.CapsuleGeometry(.17, .62, 6, 16).rotateZ(Math.PI / 2), glass, 0, .13, -.42); visor.scale.z = .75;
   head.add(scaled(ball, dark, 0, -.09, -.6, .085, .06, .05), chin, visor, scaled(box, neon, 0, .13, -.56, .62, .045, .02), scaled(box, neon, 0, .31, -.42, .74, .03, .06));
   const wheel = mesh(new THREE.TorusGeometry(.26, .04, 8, 20), tyre, 0, .55, -.64); wheel.rotation.x = -.5;
+  // spokes, a hub and the column that goes down into the car
+  const column = mesh(new THREE.CylinderGeometry(.045, .07, .76, 10).translate(0, -.38, 0).rotateX(.62), tyre, 0, 0, 0); wheel.add(column, scaled(ball, neon, 0, 0, .02, .07, .07, .04));
+  for (const a of [0, 2.1, 4.2]) { const spoke = mesh(new THREE.BoxGeometry(.045, .26, .035), tyre, Math.sin(a) * .13, -Math.cos(a) * .13, 0); spoke.rotation.z = a; wheel.add(spoke); }
   const rope = mesh(new THREE.CapsuleGeometry(.05, .8, 4, 8), fur, 0, .4, .3); rope.rotation.x = .65;
   tail.add(rope, scaled(tuft, mane, 0, .78, .6, .17)); g.add(scaled(ball, fur, 0, .42, .12, .42, .5, .36), wheel);
   g.userData = { tap: 'lion', head, tail }; return g;
